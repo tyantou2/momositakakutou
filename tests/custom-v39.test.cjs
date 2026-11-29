@@ -76,4 +76,14 @@ test('eyelashes, curved brows and visual body size persist without altering comb
   assert.deepEqual(D.profile(f),D.profile(base));
  }
 });
+test('rounded cheek and tied hairstyle options survive sharing and preserve earlier choices',()=>{
+ for(const hairFront of [20,21]){
+  const look={faceView:1,face:12,hairFront,hairBack:14};
+  const f=D.normalize({id:'custom-new',heightScale:10,look});
+  assert.deepEqual(D.onlineFighter(JSON.parse(JSON.stringify(f))).look,f.look);
+  for(const [key,value] of Object.entries(look))assert.equal(f.look[key],value);
+ }
+ const old=D.normalize({look:{face:3,hairFront:18,hairBack:13}});
+ assert.equal(old.look.face,3);assert.equal(old.look.hairFront,18);assert.equal(old.look.hairBack,13);
+});
 

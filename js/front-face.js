@@ -50,12 +50,13 @@
    if(back===10){oval(c,0,-143,40,33,hair);line(c,[[-40,-143],[-34,-118]],hair,7);}
    if(back===11){for(let y=-168;y<=-123;y+=15){oval(c,-42,y,11,10,hair);oval(c,42,y,11,10,hair);}}
    if(back===12){oval(c,0,-140,45,37,hair);path(c,hair,p=>{p.moveTo(-38,-117);p.lineTo(-57,-121);p.lineTo(-48,-106);p.lineTo(-32,-114);});path(c,hair,p=>{p.moveTo(38,-117);p.lineTo(57,-121);p.lineTo(48,-106);p.lineTo(32,-114);});}
+   if(back===14){for(const side of [-1,1]){c.save();c.scale(side,1);path(c,hair,p=>{p.moveTo(34,-130);p.bezierCurveTo(47,-139,55,-132,58,-118);p.lineTo(65,-105);p.quadraticCurveTo(56,-107,51,-114);p.lineTo(53,-104);p.quadraticCurveTo(40,-108,36,-119);});c.restore();}}
    if(back===13){for(const side of [-1,1]){c.save();c.scale(side,1);path(c,hair,p=>{p.moveTo(33,-137);p.quadraticCurveTo(46,-144,48,-131);p.lineTo(59,-117);p.lineTo(49,-120);p.lineTo(53,-110);p.quadraticCurveTo(37,-112,34,-123);});oval(c,39,-134,4,4,cloth);c.restore();}}
   }
   c.restore();
   for(const side of [-1,1]){const es=1+a.earSize*.08,rx=(a.ears===1?6:a.ears===2?11:9)*es,ry=(a.ears===3?9:a.ears===2?14:12)*es;oval(c,side*38,-128+a.earVertical,rx,ry,skin);if(a.ears===4)path(c,skin,p=>{p.moveTo(side*37,-132+a.earVertical);p.lineTo(side*46,-145+a.earVertical);p.lineTo(side*44,-125+a.earVertical);});}
-  const face=a.face;const wide=[39,43,39,37,43,41,42,35,35,45,44,42][face];const bottom=[-97,-97,-91,-94,-97,-101,-94,-97,-91,-95,-99,-102][face];
-  path(c,skin,p=>{p.moveTo(-wide,-145);p.bezierCurveTo(-wide,-176,wide,-176,wide,-145);if(face===4||face===10){p.lineTo(wide,-116);p.quadraticCurveTo(wide-5,bottom,0,bottom);}else p.bezierCurveTo(wide+4,-115,wide-9,bottom,0,bottom);p.bezierCurveTo(-wide+9,bottom,-wide-4,-115,-wide,-145);});
+  const face=a.face;const wide=[39,43,39,37,43,41,42,35,35,45,44,42,41][face];const bottom=[-97,-97,-91,-94,-97,-101,-94,-97,-91,-95,-99,-102,-101][face];
+  path(c,skin,p=>{p.moveTo(-wide,-145);p.bezierCurveTo(-wide,-176,wide,-176,wide,-145);if(face===12){p.bezierCurveTo(wide+3,-119,27,-103,0,bottom);}else if(face===4||face===10){p.lineTo(wide,-116);p.quadraticCurveTo(wide-5,bottom,0,bottom);}else p.bezierCurveTo(wide+4,-115,wide-9,bottom,0,bottom);p.bezierCurveTo(-wide+9,bottom,-wide-4,-115,-wide,-145);});
   if(a.hair!==32||a.hairFront){
    const h=a.hair, front=a.hairFront||(h===4?12:h===31?11:h===8?3:h===11?4:h===7?8:h===10?7:h>=12?1+(h-12)%12:h===1?5:1);
    c.save();c.translate(0,-145+a.hairFrontVertical);c.scale((a.hairPartFlip?-1:1)*(1+a.hairWidth*.07),1+a.hairHeight*.07);c.translate(0,145);
@@ -76,10 +77,12 @@
     else if(front===14){p.quadraticCurveTo(25,-143,2,-151);p.lineTo(-12,-160);p.quadraticCurveTo(-26,-151,-39,-142);}
     else if(front===15){p.lineTo(36,-151);p.lineTo(12,-149);p.lineTo(4,-160);p.lineTo(-4,-160);p.lineTo(-12,-149);p.lineTo(-36,-151);}
     else if(front===16){p.quadraticCurveTo(27,-143,19,-153);p.quadraticCurveTo(9,-142,0,-152);p.quadraticCurveTo(-11,-141,-21,-153);p.lineTo(-39,-142);}
+    else if(front===20||front===21){p.quadraticCurveTo(35,-142,24,-153);p.quadraticCurveTo(18,-160,11,-162);p.quadraticCurveTo(8,-153,4,-149);p.lineTo(0,front===20?-156:-150);p.quadraticCurveTo(-3,-151,-6,-149);p.lineTo(-10,-157);p.quadraticCurveTo(-19,-148,-28,-148);p.lineTo(-35,-131);p.lineTo(-39,-142);}
     else if(front===18){p.quadraticCurveTo(34,-143,16,-164);p.quadraticCurveTo(5,-156,-14,-150);p.quadraticCurveTo(-30,-145,-35,-128);p.lineTo(-39,-142);}
     else if(front===19){p.quadraticCurveTo(31,-146,4,-170);p.quadraticCurveTo(-8,-151,-27,-148);p.lineTo(-35,-126);p.lineTo(-39,-142);}
     else {p.quadraticCurveTo(30,-150,12,-165);p.quadraticCurveTo(2,-152,-14,-149);p.quadraticCurveTo(-24,-147,-29,-138);p.lineTo(-35,-126);p.lineTo(-39,-142);}
    });
+   if(front===20||front===21)path(c,hair,p=>{p.moveTo(-38,-166);p.bezierCurveTo(-53,-179,-38,-190,-21,-187);p.bezierCurveTo(-8,-185,-7,-179,-10,-173);p.quadraticCurveTo(-26,-169,-38,-157);},null);
    if(!a.hairFront&&h>=12){const t=h-12;for(let j=0;j<1+Math.floor(t/12);j++)line(c,[[-31+j*8,-162],[(-10+j*5)+(t%3)*3,-172],[4+j*9,-167]],'#ffffff55',1.6);if(h===34)line(c,[[3,-177],[-3,-163],[-17,-152]],'#ffffff80',2);}
    c.restore();
   }

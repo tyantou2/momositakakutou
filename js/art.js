@@ -81,6 +81,7 @@
       if(back===10)line(c,[[-42,-148],[-38,-130],[-34,-117]],hair,8);
       if(back===11){for(const [x,y] of [[-39,-159],[-44,-145],[-42,-130],[36,-150],[39,-135]])ellipse(c,x,y,11,10,hg);}
       if(back===12){ellipse(c,-39,-140,14,25,hg);shape(c,hg,p=>{p.moveTo(-49,-123);p.lineTo(-58,-127);p.lineTo(-51,-111);p.lineTo(-36,-119);});}
+      if(back===14){shape(c,hg,p=>{p.moveTo(-37,-133);p.bezierCurveTo(-50,-141,-58,-133,-60,-119);p.lineTo(-66,-105);p.quadraticCurveTo(-56,-108,-51,-115);p.lineTo(-53,-104);p.quadraticCurveTo(-40,-108,-35,-121);});}
       if(back===13){shape(c,hg,p=>{p.moveTo(-37,-140);p.quadraticCurveTo(-48,-142,-49,-130);p.lineTo(-58,-116);p.lineTo(-48,-119);p.lineTo(-52,-109);p.quadraticCurveTo(-38,-112,-35,-124);});ellipse(c,-40,-134,4,4,cloth);}
     }
     c.restore();c.restore();c.restore();
@@ -142,12 +143,13 @@
     c.save();c.translate(4,-135);c.scale(1+a.faceWidth*.035,1+a.faceHeight*.035);c.translate(-4,135);
     ellipse(c,-36,-128+a.earVertical,(a.ears===1?6:a.ears===2?11:9)*(1+a.earSize*.08),(a.ears===3?9:11)*(1+a.earSize*.08),sg);
     if(a.ears===4)shape(c,sg,p=>{p.moveTo(-38,-128+a.earVertical);p.lineTo(-47,-144+a.earVertical);p.lineTo(-44,-121+a.earVertical);});
-    shape(c,sg,p=>{const f=a.face,wide=({1:56,3:51,5:56,7:47,8:47,9:60,11:54})[f]||53,chin=({2:-89,3:-92,5:-91,6:-91,8:-89,9:-94,10:-94,11:-100})[f]||-97;p.moveTo(-36,-149);p.bezierCurveTo(-26,-178,35,-170,44,-146);if(f===4||f===10){p.lineTo(f===10?39:42,-113);p.quadraticCurveTo(34,-96,8,chin);}else p.bezierCurveTo(wide,-108,28,chin+3,8,chin);p.bezierCurveTo(-15,chin+2,f===6?-35:-42,-109,-36,-149);});
+    shape(c,sg,p=>{const f=a.face,wide=({1:56,3:51,5:56,7:47,8:47,9:60,11:54})[f]||53,chin=({2:-89,3:-92,5:-91,6:-91,8:-89,9:-94,10:-94,11:-100})[f]||-97;p.moveTo(-36,-149);p.bezierCurveTo(-26,-178,35,-170,44,-146);if(f===12){p.bezierCurveTo(50,-116,30,-100,8,-100);}else if(f===4||f===10){p.lineTo(f===10?39:42,-113);p.quadraticCurveTo(34,-96,8,chin);}else p.bezierCurveTo(wide,-108,28,chin+3,8,chin);p.bezierCurveTo(-15,chin+2,f===6?-35:-42,-109,-36,-149);});
     c.save();c.translate(0,-145);c.scale((a.hairPartFlip?-1:1)*(1+a.hairWidth*.07),1+a.hairHeight*.07);c.translate(0,145);
     if(a.hairFront){
       c.save();c.translate(0,a.hairFrontVertical);
       shape(c,hg,p=>{const k=a.hairFront;p.moveTo(-39,-123);p.bezierCurveTo(-55,-147,-40,-177,-12,-181);p.bezierCurveTo(14,-191,41,-171,44,-151);
-        if(k===1){p.quadraticCurveTo(26,-148,4,-168);p.quadraticCurveTo(-4,-147,-32,-139);}
+        if(k===20||k===21){p.quadraticCurveTo(34,-145,17,-163);p.quadraticCurveTo(12,-153,7,-150);p.lineTo(3,k===20?-157:-151);p.lineTo(-4,-150);p.lineTo(-9,-157);p.quadraticCurveTo(-20,-148,-29,-143);p.lineTo(-34,-130);p.lineTo(-31,-138);}
+        else if(k===1){p.quadraticCurveTo(26,-148,4,-168);p.quadraticCurveTo(-4,-147,-32,-139);}
         else if(k===2){p.quadraticCurveTo(30,-142,18,-158);p.quadraticCurveTo(8,-169,-8,-168);p.quadraticCurveTo(-21,-157,-31,-140);}
         else if(k===3){p.quadraticCurveTo(30,-144,12,-166);p.quadraticCurveTo(6,-151,-4,-148);p.quadraticCurveTo(-20,-151,-31,-139);}
         else if(k===4){p.lineTo(39,-145);p.lineTo(-31,-145);p.lineTo(-31,-138);}
@@ -166,7 +168,9 @@
         else if(k===18){p.quadraticCurveTo(31,-145,13,-165);p.quadraticCurveTo(-2,-154,-21,-148);p.lineTo(-32,-129);p.lineTo(-31,-138);}
         else if(k===19){p.quadraticCurveTo(30,-148,3,-170);p.quadraticCurveTo(-10,-152,-25,-146);p.lineTo(-33,-128);p.lineTo(-31,-138);}
         else{p.quadraticCurveTo(23,-149,9,-165);p.quadraticCurveTo(-4,-150,-23,-147);p.lineTo(-31,-132);p.lineTo(-31,-138);}
-      });c.restore();
+      });
+      if(a.hairFront===20||a.hairFront===21)shape(c,hg,p=>{p.moveTo(-37,-164);p.bezierCurveTo(-52,-178,-40,-190,-23,-187);p.bezierCurveTo(-10,-185,-8,-180,-10,-173);p.quadraticCurveTo(-29,-168,-37,-154);},null);
+      c.restore();
     }else if(a.hair!==32)shape(c,hg,p=>{
       p.moveTo(-39,-123);p.bezierCurveTo(-55,-147,-40,-177,-12,-181);p.bezierCurveTo(14,-191,41,-171,44,-151);
       if(a.hair===0){p.quadraticCurveTo(23,-146,5,-165);p.quadraticCurveTo(2,-145,-32,-139);}
