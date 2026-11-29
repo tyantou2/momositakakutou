@@ -78,20 +78,21 @@
       if(back===10)line(c,[[-42,-148],[-38,-130],[-34,-117]],hair,8);
       if(back===11){for(const [x,y] of [[-39,-159],[-44,-145],[-42,-130],[36,-150],[39,-135]])ellipse(c,x,y,11,10,hg);}
       if(back===12){ellipse(c,-39,-140,14,25,hg);shape(c,hg,p=>{p.moveTo(-49,-123);p.lineTo(-58,-127);p.lineTo(-51,-111);p.lineTo(-36,-119);});}
+      if(back===13){shape(c,hg,p=>{p.moveTo(-37,-140);p.quadraticCurveTo(-48,-142,-49,-130);p.lineTo(-58,-116);p.lineTo(-48,-119);p.lineTo(-52,-109);p.quadraticCurveTo(-38,-112,-35,-124);});ellipse(c,-40,-134,4,4,cloth);}
     }
     c.restore();c.restore();
     for (const side of [-1,1]) {
       const x=side*18, stride=walk*side;
-      line(c,[[x*.72,-44],[x+stride*.6,-27],[x+stride,-9]],outline,25);
-      line(c,[[x*.72,-44],[x+stride*.6,-27],[x+stride,-9]],D.colors.pantsColor[a.pantsColor],21);
-      ellipse(c,x+stride+5,-6-Math.max(0,stride*.18),17,8,D.colors.shoeColor[a.shoeColor]);
+      line(c,[[x*.72,-44],[x+stride*.6,-27],[x+stride,-9]],outline,21);
+      line(c,[[x*.72,-44],[x+stride*.6,-27],[x+stride,-9]],D.colors.pantsColor[a.pantsColor],17);
+      ellipse(c,x+stride+5,-6-Math.max(0,stride*.18),14,7,D.colors.shoeColor[a.shoeColor]);
       line(c,[[x+stride-5,-3],[x+stride+13,-3]],"#e0b3b3",2);
     }
     line(c,[[-20,-73],[-32,-57],[-26,-81]],outline,22);
     line(c,[[-20,-73],[-32,-57],[-26,-81]],cloth,18);
-    glove(c,-25,-83-(guard?8:0),12,g);
+    glove(c,-25,-83-(guard?8:0),10,g);
     shape(c,cg,p=>{p.moveTo(-21,-85);p.quadraticCurveTo(2,-105,27,-84);p.quadraticCurveTo(42,-64,30,-37);p.quadraticCurveTo(3,-26,-28,-39);p.quadraticCurveTo(-37,-67,-21,-85);});
-    ellipse(c,7,-91,15,14,skin);
+    shape(c,skin,p=>{p.moveTo(-7,-101);p.lineTo(17,-101);p.lineTo(16,-87);p.quadraticCurveTo(5,-81,-7,-88);});
     if (a.outfit===0) {
       line(c,[[-18,-81],[9,-56],[25,-82]],"#ffe2d2",5);
       line(c,[[-27,-47],[29,-44]],"#26213b",8);
@@ -281,7 +282,7 @@
     const shoulder=[16,-69];
     line(c,[shoulder,[25+extension*.22,-54],fore],outline,24);
     line(c,[shoulder,[25+extension*.22,-54],fore],a.outfit===2?skin:cloth,20);
-    glove(c,fore[0],fore[1],15,g);
+    glove(c,fore[0],fore[1],12,g);
   }
   function mascot(c,f,height,extension,guard,pose={}) {
     const img = images[f.id];

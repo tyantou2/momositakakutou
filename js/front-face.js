@@ -44,6 +44,7 @@
    if(back===10){oval(c,0,-143,40,33,hair);line(c,[[-40,-143],[-34,-118]],hair,7);}
    if(back===11){for(let y=-168;y<=-123;y+=15){oval(c,-42,y,11,10,hair);oval(c,42,y,11,10,hair);}}
    if(back===12){oval(c,0,-140,45,37,hair);path(c,hair,p=>{p.moveTo(-38,-117);p.lineTo(-57,-121);p.lineTo(-48,-106);p.lineTo(-32,-114);});path(c,hair,p=>{p.moveTo(38,-117);p.lineTo(57,-121);p.lineTo(48,-106);p.lineTo(32,-114);});}
+   if(back===13){for(const side of [-1,1]){c.save();c.scale(side,1);path(c,hair,p=>{p.moveTo(33,-137);p.quadraticCurveTo(46,-144,48,-131);p.lineTo(59,-117);p.lineTo(49,-120);p.lineTo(53,-110);p.quadraticCurveTo(37,-112,34,-123);});oval(c,39,-134,4,4,cloth);c.restore();}}
   }
   c.restore();
   for(const side of [-1,1]){const es=1+a.earSize*.08,rx=(a.ears===1?6:a.ears===2?11:9)*es,ry=(a.ears===3?9:a.ears===2?14:12)*es;oval(c,side*38,-128+a.earVertical,rx,ry,skin);if(a.ears===4)path(c,skin,p=>{p.moveTo(side*37,-132+a.earVertical);p.lineTo(side*46,-145+a.earVertical);p.lineTo(side*44,-125+a.earVertical);});}
