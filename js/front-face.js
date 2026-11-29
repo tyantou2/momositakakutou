@@ -5,6 +5,12 @@
  function oval(c,x,y,rx,ry,fill,stroke=ink,w=2){c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke();}}
  function line(c,points,color=ink,w=2){c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);c.lineCap='round';c.lineJoin='round';c.strokeStyle=color;c.lineWidth=w;c.stroke();}
  function eye(c,kind,iris,a){
+  if(kind>=62){
+   const rx=(kind===63?4.5:kind===64?6:5.5)*(1+a.whiteWidth*.10), ry=(kind===64?7:10)*(1+a.whiteHeight*.10);
+   oval(c,0,0,rx,ry,'#fff9ef',ink,1.2);c.save();c.clip();
+   oval(c,0,1,rx*(kind===63?.77:.83)*(1+a.pupilWidth*.12),ry*.88*(1+a.pupilHeight*.12),iris,null);
+   oval(c,1,-3,1.2,1.7,'#fff',null);oval(c,-1,4,.7,.8,'#fff',null);c.restore();return;
+  }
   const n=kind<16?kind:kind-16, finish=kind<16?Math.floor(n/4):Math.floor(n/11), shapeKind=kind<16?n%4:n%11;
   const rx=(kind===60?8.5:kind===61?7:kind<16?8+(n%3):6+(shapeKind%4))*(1+a.whiteWidth*.10),ry=(kind===60||kind===61?10:kind<16?4+(n%5):4+(shapeKind%5))*(1+a.whiteHeight*.10);
   const tilt=(shapeKind%3-1)*2;
@@ -70,6 +76,8 @@
     else if(front===14){p.quadraticCurveTo(25,-143,2,-151);p.lineTo(-12,-160);p.quadraticCurveTo(-26,-151,-39,-142);}
     else if(front===15){p.lineTo(36,-151);p.lineTo(12,-149);p.lineTo(4,-160);p.lineTo(-4,-160);p.lineTo(-12,-149);p.lineTo(-36,-151);}
     else if(front===16){p.quadraticCurveTo(27,-143,19,-153);p.quadraticCurveTo(9,-142,0,-152);p.quadraticCurveTo(-11,-141,-21,-153);p.lineTo(-39,-142);}
+    else if(front===18){p.quadraticCurveTo(34,-143,16,-164);p.quadraticCurveTo(5,-156,-14,-150);p.quadraticCurveTo(-30,-145,-35,-128);p.lineTo(-39,-142);}
+    else if(front===19){p.quadraticCurveTo(31,-146,4,-170);p.quadraticCurveTo(-8,-151,-27,-148);p.lineTo(-35,-126);p.lineTo(-39,-142);}
     else {p.quadraticCurveTo(30,-150,12,-165);p.quadraticCurveTo(2,-152,-14,-149);p.quadraticCurveTo(-24,-147,-29,-138);p.lineTo(-35,-126);p.lineTo(-39,-142);}
    });
    if(!a.hairFront&&h>=12){const t=h-12;for(let j=0;j<1+Math.floor(t/12);j++)line(c,[[-31+j*8,-162],[(-10+j*5)+(t%3)*3,-172],[4+j*9,-167]],'#ffffff55',1.6);if(h===34)line(c,[[3,-177],[-3,-163],[-17,-152]],'#ffffff80',2);}

@@ -57,4 +57,13 @@ test('head size changes only appearance and survives saving and online transfer'
  assert.equal(base.look.headSize,0);assert.equal(D.onlineFighter(JSON.parse(JSON.stringify(small))).look.headSize,-4);
  assert.deepEqual(D.profile(small),D.profile(base));
 });
+test('new eyes and bangs survive save and online transfer with older choices unchanged',()=>{
+ for(const eyes of [62,63,64])for(const hairFront of [18,19]){
+  const fighter=D.normalize({id:'custom-parts',heightScale:10,look:{eyes,hairFront,faceView:1}});
+  const remote=D.onlineFighter(JSON.parse(JSON.stringify(fighter)));
+  assert.equal(remote.look.eyes,eyes);assert.equal(remote.look.hairFront,hairFront);
+ }
+ const previous=D.normalize({id:'custom-old',heightScale:10,look:{eyes:61,hairFront:17}});
+ assert.equal(previous.look.eyes,61);assert.equal(previous.look.hairFront,17);
+});
 

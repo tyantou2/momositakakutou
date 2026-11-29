@@ -91,7 +91,8 @@
       line(c,[[x+stride-5,-3],[x+stride+13,-3]],"#e0b3b3",2);
     }
     if(a.bottom)shape(c,D.colors.pantsColor[a.pantsColor],p=>{p.moveTo(-25,-46);p.lineTo(25,-46);p.lineTo(a.bottom===2?32:25,-28);p.quadraticCurveTo(0,-23,a.bottom===2?-32:-25,-28);});
-    const rearShoulder=[-19,-75],rearElbow=[-32,-62],rearWrist=[-34,-78-(guard?7:0)];
+    // The far arm sits behind the torso, with its glove forward (positive X).
+    const rearShoulder=[10,-76],rearElbow=[31,-59],rearWrist=[42,-75-(guard?7:0)];
     line(c,[rearShoulder,rearElbow,rearWrist],outline,18);
     line(c,[rearShoulder,rearElbow,rearWrist],a.outfit===2?skin:cloth,14);
     glove(c,rearWrist[0],rearWrist[1],10,g);
@@ -158,6 +159,8 @@
         else if(k===14){p.quadraticCurveTo(20,-143,3,-151);p.lineTo(-12,-160);p.lineTo(-31,-138);}
         else if(k===15){p.lineTo(33,-150);p.lineTo(12,-149);p.lineTo(4,-160);p.lineTo(-7,-149);p.lineTo(-31,-138);}
         else if(k===16){p.quadraticCurveTo(25,-143,16,-153);p.quadraticCurveTo(6,-142,-3,-152);p.quadraticCurveTo(-15,-141,-24,-153);p.lineTo(-31,-138);}
+        else if(k===18){p.quadraticCurveTo(31,-145,13,-165);p.quadraticCurveTo(-2,-154,-21,-148);p.lineTo(-32,-129);p.lineTo(-31,-138);}
+        else if(k===19){p.quadraticCurveTo(30,-148,3,-170);p.quadraticCurveTo(-10,-152,-25,-146);p.lineTo(-33,-128);p.lineTo(-31,-138);}
         else{p.quadraticCurveTo(23,-149,9,-165);p.quadraticCurveTo(-4,-150,-23,-147);p.lineTo(-31,-132);p.lineTo(-31,-138);}
       });c.restore();
     }else if(a.hair!==32)shape(c,hg,p=>{
@@ -206,10 +209,10 @@
       if(a.brows===8||a.brows===9||newBrow>=6){line(c,[[bx-bw,by+3+browTilt],[bx,by-3+a.browAngle],[bx+bw*.65,by+1-browTilt]],bc,newBrow>=6?2+(newBrow%2):a.brows===8?3:2);}
       else line(c,[[bx-bw,by+browTilt+a.browAngle],[bx+bw*.6,by+(a.brows===5?0:1)-browTilt-a.browAngle]],bc,a.brows===1||a.brows===11?5:a.brows===2?1.5:3);
       const generatedEye=a.eyes>=16?a.eyes-16:-1,eyeShape=generatedEye>=0?generatedEye%11:-1,eyeFinish=generatedEye>=0?Math.floor(generatedEye/11):0;
-      const size=.78+a.eyeSize*.22,ey=(a.eyes===60||a.eyes===61?10:generatedEye>=0?4.5+(eyeShape%4)*1.6:[5,8,9,12,13,15].includes(a.eyes)?4.2:a.eyes===6?10:8.5)*size*(1+a.eyeHeight*.08),ex=(a.eyes===60?8.5:a.eyes===61?7:generatedEye>=0?6+(eyeShape%3)*1.5:a.eyes===12?9:7.3)*size*(1+a.eyeWidth*.08);
+      const size=.78+a.eyeSize*.22,ey=(a.eyes>=60?10:generatedEye>=0?4.5+(eyeShape%4)*1.6:[5,8,9,12,13,15].includes(a.eyes)?4.2:a.eyes===6?10:8.5)*size*(1+a.eyeHeight*.08),ex=(a.eyes===60?8.5:a.eyes===61?7:a.eyes===63?4.5:a.eyes===64?6:a.eyes===62?5.5:generatedEye>=0?6+(eyeShape%3)*1.5:a.eyes===12?9:7.3)*size*(1+a.eyeWidth*.08);
       c.save();c.translate(x,y);c.rotate(a.eyeAngle*.035*(x<15?-1:1));c.translate(-x,-y);
       ellipse(c,x,y,ex*(1+a.whiteWidth*.10),ey*(1+a.whiteHeight*.10),"#fff6e8");
-      c.save();c.clip();ellipse(c,x+(a.eyes===60?0:2),y+(a.eyes===60?2:0),(a.eyes===60?1.8:a.eyes===61?4.8:ex*(a.eyes===7?.82:generatedEye>=0?.43+eyeFinish*.09:.63))*(1+a.pupilWidth*.12),(a.eyes===60?2.4:a.eyes===61?7.5:ey*.8)*(1+a.pupilHeight*.12),D.colors.eyeColor[a.eyeColor],null);
+      c.save();c.clip();ellipse(c,x+(a.eyes===60?0:2),y+(a.eyes===60?2:0),(a.eyes===60?1.8:a.eyes===61?4.8:a.eyes>=62?ex*.83:ex*(a.eyes===7?.82:generatedEye>=0?.43+eyeFinish*.09:.63))*(1+a.pupilWidth*.12),(a.eyes===60?2.4:a.eyes===61?7.5:a.eyes>=62?ey*.88:ey*.8)*(1+a.pupilHeight*.12),D.colors.eyeColor[a.eyeColor],null);
       if(a.eyes!==60)ellipse(c,x+3,y-3,1.6,2,"#ffffff",null);c.restore();
       if(a.eyes===3||a.eyes===4)line(c,[[x-7,y-ey+(a.eyes===3?-2:2)],[x+7,y-ey+(a.eyes===3?2:-2)]],outline,2.5);
       if(a.eyes===8||a.eyes===9)line(c,[[x-ex,y-ey*.5],[x+ex,y-ey*.5]],outline,a.eyes===9?3:2);
@@ -218,7 +221,7 @@
       if(a.eyes===13)line(c,[[x-ex,y],[x,y-3],[x+ex,y]],outline,2);
       if(a.eyes===14)line(c,[[x-ex,y-ey],[x,y-ey-2],[x+ex,y-ey]],outline,2);
       if(a.eyes===15)line(c,[[x-ex,y-ey+2],[x+ex,y-ey-2]],outline,3);
-      if(generatedEye>=0&&a.eyes!==60&&a.eyes!==61){
+      if(generatedEye>=0&&a.eyes<60){
         const tilt=(Math.floor(eyeShape/4)-1)*2;line(c,[[x-ex,y-ey+tilt],[x+ex,y-ey-tilt]],outline,eyeFinish===3?3:1.4);
         if(eyeFinish===1)line(c,[[x-ex,y-ey],[x-ex-2,y-ey-3]],outline,1.8);
         if(eyeFinish===2)ellipse(c,x-1,y-1,1.7,1.7,"#ffffff",null);
@@ -287,8 +290,9 @@
     c.restore();c.restore();
     }
     c.restore();
-    const fore=[39+extension*.62,-73-extension*.10-(guard?11:0)];
-    const shoulder=[25,-74],elbow=[35+extension*.31,-60-extension*.07-(guard?3:0)];
+    // The near arm overlaps the torso; its resting glove stays behind the far glove.
+    const fore=[2+extension*.80,-76-extension*.10-(guard?11:0)];
+    const shoulder=[-18,-73],elbow=[-23+extension*.36,-57-extension*.07-(guard?3:0)];
     line(c,[shoulder,elbow,fore],outline,19);
     line(c,[shoulder,elbow,fore],a.outfit===2?skin:cloth,15);
     glove(c,fore[0],fore[1],11,g);
