@@ -45,4 +45,10 @@ test('independent eye and hair refinements retain valid values across online sha
  const bad=D.normalize({look:{whiteWidth:200,pupilHeight:-99,hairWidth:NaN,hairPartFlip:99}});
  assert.equal(bad.look.whiteWidth,4);assert.equal(bad.look.pupilHeight,-4);assert.equal(bad.look.hairWidth,0);assert.equal(bad.look.hairPartFlip,1);
 });
+test('new clothes and hairstyle survive storage and online sharing without changing old fighters',()=>{
+ const old=D.normalize({id:'custom-old',heightScale:10});assert.equal(old.look.bottom,0);assert.equal(old.look.socks,0);
+ const f=D.normalize({id:'custom-new',heightScale:10,look:{hairFront:17,hairBack:13,outfit:12,bottom:2,socks:1}});
+ const remote=D.onlineFighter(JSON.parse(JSON.stringify(f)));
+ for(const k of ['hairFront','hairBack','outfit','bottom','socks'])assert.equal(remote.look[k],f.look[k]);
+});
 

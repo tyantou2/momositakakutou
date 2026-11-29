@@ -84,10 +84,12 @@
     for (const side of [-1,1]) {
       const x=side*18, stride=walk*side;
       line(c,[[x*.72,-44],[x+stride*.6,-27],[x+stride,-9]],outline,21);
-      line(c,[[x*.72,-44],[x+stride*.6,-27],[x+stride,-9]],D.colors.pantsColor[a.pantsColor],17);
+      line(c,[[x*.72,-44],[x+stride*.6,-27],[x+stride,-9]],a.bottom?skin:D.colors.pantsColor[a.pantsColor],17);
+      if(a.bottom&&a.socks)line(c,[[x+stride*(a.socks===2?.75:.92),a.socks===2?-19:-13],[x+stride,-9]],"#f7f3ea",16);
       ellipse(c,x+stride+5,-6-Math.max(0,stride*.18),14,7,D.colors.shoeColor[a.shoeColor]);
       line(c,[[x+stride-5,-3],[x+stride+13,-3]],"#e0b3b3",2);
     }
+    if(a.bottom)shape(c,D.colors.pantsColor[a.pantsColor],p=>{p.moveTo(-25,-46);p.lineTo(25,-46);p.lineTo(a.bottom===2?32:25,-28);p.quadraticCurveTo(0,-23,a.bottom===2?-32:-25,-28);});
     line(c,[[-20,-73],[-32,-57],[-26,-81]],outline,22);
     line(c,[[-20,-73],[-32,-57],[-26,-81]],cloth,18);
     glove(c,-25,-83-(guard?8:0),10,g);
@@ -122,8 +124,10 @@
       ellipse(c,2,-64,10,10,"#efc978");line(c,[[-26,-48],[29,-48]],"#efc978",4);
     } else if(a.outfit===10){
       line(c,[[-22,-83],[7,-57],[23,-82]],"#fff8ef",7);line(c,[[-27,-47],[29,-44]],"#292133",8);
-    } else {
+    } else if(a.outfit===11) {
       line(c,[[-21,-74],[25,-74]],"#ffffffa0",4);line(c,[[-21,-52],[25,-52]],"#ffffffa0",4);
+    } else {
+      shape(c,"#fff8ed",p=>{p.moveTo(-14,-84);p.lineTo(0,-76);p.lineTo(12,-85);p.lineTo(5,-69);p.lineTo(-4,-69);});
     }
     if(a.faceView===1)D.FrontFace.draw(c,a);
     else {
@@ -150,7 +154,8 @@
         else if(k===13){p.quadraticCurveTo(18,-145,-5,-151);p.quadraticCurveTo(-27,-146,-34,-142);}
         else if(k===14){p.quadraticCurveTo(20,-143,3,-151);p.lineTo(-12,-160);p.lineTo(-31,-138);}
         else if(k===15){p.lineTo(33,-150);p.lineTo(12,-149);p.lineTo(4,-160);p.lineTo(-7,-149);p.lineTo(-31,-138);}
-        else{p.quadraticCurveTo(25,-143,16,-153);p.quadraticCurveTo(6,-142,-3,-152);p.quadraticCurveTo(-15,-141,-24,-153);p.lineTo(-31,-138);}
+        else if(k===16){p.quadraticCurveTo(25,-143,16,-153);p.quadraticCurveTo(6,-142,-3,-152);p.quadraticCurveTo(-15,-141,-24,-153);p.lineTo(-31,-138);}
+        else{p.quadraticCurveTo(23,-149,9,-165);p.quadraticCurveTo(-4,-150,-23,-147);p.lineTo(-31,-132);p.lineTo(-31,-138);}
       });c.restore();
     }else if(a.hair!==32)shape(c,hg,p=>{
       p.moveTo(-39,-123);p.bezierCurveTo(-55,-147,-40,-177,-12,-181);p.bezierCurveTo(14,-191,41,-171,44,-151);

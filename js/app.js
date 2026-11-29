@@ -14,7 +14,7 @@
   const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+"</svg>";
   const modes = { cpu:"CPU対戦",local:"ローカル対戦",practice:"練習",online:"オンライン対戦" };
   const actionNames = { left:"左",right:"右",jump:"ジャンプ",guard:"ガード",light:"弱",heavy:"強",back:"後ろ回避",spot:"その場回避",special:"必殺",skillA:"専用技1",skillB:"専用技2" };
-  const looks = { faceView:"顔の向き",face:"輪郭",ears:"耳の形",hair:"髪型",hairFront:"前髪",hairBack:"後ろ髪",hairPartFlip:"前髪の向き",hairColor:"髪の色",skin:"肌の色",eyes:"目の形",eyeColor:"瞳の色",eyeSize:"目の大きさ",eyeSpacing:"目の間隔",brows:"眉毛",browColor:"眉の色",nose:"鼻",mouth:"口",lipColor:"口の色",glasses:"眼鏡",glassesColor:"眼鏡の色",facialHair:"ひげ",mark:"顔の特徴",faceDetail:"肌の特徴",headwear:"帽子・飾り",earrings:"耳飾り",accessoryColor:"飾りの色",outfit:"服",cloth:"服の色",pantsColor:"ズボンの色",shoeColor:"靴の色",glove:"グローブの色" };
+  const looks = { faceView:"顔の向き",face:"輪郭",ears:"耳の形",hair:"髪型",hairFront:"前髪",hairBack:"後ろ髪",hairPartFlip:"前髪の向き",hairColor:"髪の色",skin:"肌の色",eyes:"目の形",eyeColor:"瞳の色",eyeSize:"目の大きさ",eyeSpacing:"目の間隔",brows:"眉毛",browColor:"眉の色",nose:"鼻",mouth:"口",lipColor:"口の色",glasses:"眼鏡",glassesColor:"眼鏡の色",facialHair:"ひげ",mark:"顔の特徴",faceDetail:"肌の特徴",headwear:"帽子・飾り",earrings:"耳飾り",accessoryColor:"飾りの色",outfit:"服",bottom:"ボトムス",socks:"靴下",cloth:"服の色",pantsColor:"ズボンの色",shoeColor:"靴の色",glove:"グローブの色" };
   const colorNames = {skin:["ピーチ","サンド","ブロンズ","ブラウン","ローズ","ライト","小麦","ダーク"],eyeColor:["こげ茶","黒","茶","青","緑","紫"],hairColor:["墨色","紫檀","栗色","金色","青緑","銀色"],cloth:["紅","藍","緑","紫","琥珀","炭色"],glove:["桃","水色","橙","若草","藤","生成り"]};
   const storageKey = "toukasonjuku.boxing.v1";
   const optionKey = "toukasonjuku.boxing.options.v1";
@@ -224,18 +224,18 @@
       ["目と眉",["eyes","eyeColor","eyeSize","eyeSpacing","brows","browColor"]],
       ["鼻・口・顔の特徴",["nose","mouth","lipColor","facialHair","mark","faceDetail"]],
       ["眼鏡と飾り",["glasses","glassesColor","headwear","earrings","accessoryColor"]],
-      ["服と身長",["outfit","cloth","pantsColor","shoeColor","glove"]]
+      ["服と身長",["outfit","bottom","socks","cloth","pantsColor","shoeColor","glove"]]
     ];
     const previews=[];let refreshFrame=0;
     const sampleLook=(key,index)=>({...draft.look,...(key==="hair"?{hairFront:0,hairBack:0}:{}),[key]:index});
-    const refreshPreviews=()=>{cancelAnimationFrame(refreshFrame);refreshFrame=requestAnimationFrame(()=>{if(!body.isConnected)return;for(const {canvas,key,index} of previews){const sample=D.normalize({...draft,look:sampleLook(key,index)});D.Art.portrait(canvas,sample,false,key!=="outfit");}});};
+    const refreshPreviews=()=>{cancelAnimationFrame(refreshFrame);refreshFrame=requestAnimationFrame(()=>{if(!body.isConnected)return;for(const {canvas,key,index} of previews){const sample=D.normalize({...draft,look:sampleLook(key,index)});D.Art.portrait(canvas,sample,false,key!=="outfit"&&key!=="bottom");}});};
     const grids={};
     const jumps=node("nav","appearance-nav");jumps.setAttribute("aria-label","外見の項目へ移動");body.append(jumps);
     for(const [name,keys] of categories){const heading=node("h3","appearance-heading",name),grid=node("div","field-grid");heading.tabIndex=-1;jumps.append(button(name,()=>{heading.scrollIntoView({behavior:"smooth",block:"start"});heading.focus({preventScroll:true});},""));body.append(heading,grid);for(const key of keys)grids[key]=grid;}
     for (const [key,label] of Object.entries(looks)) {
       const palette=D.colors[key];
       const values=palette || D.looks[key];
-      const visualOptions=["hair","hairFront","hairBack","face","ears","eyes","brows","nose","mouth","glasses","facialHair","mark","faceDetail","outfit","headwear","earrings"].includes(key);
+      const visualOptions=["hair","hairFront","hairBack","face","ears","eyes","brows","nose","mouth","glasses","facialHair","mark","faceDetail","outfit","bottom","headwear","earrings"].includes(key);
       const group=node("div",palette?"swatches":visualOptions?"segments visual-options":"segments");
       const block=field(label,group),pageSize=visualOptions?12:values.length;
       const pager=node("div","option-pager"),pageText=node("span",""),pages=Math.ceil(values.length/pageSize);
@@ -250,7 +250,7 @@
         if(visualOptions){
           const preview=node("canvas");preview.width=68;preview.height=68;preview.setAttribute("aria-hidden","true");
           const sample=D.normalize({...draft,look:sampleLook(key,i)});
-          D.Art.portrait(preview,sample,false,key!=="outfit");
+          D.Art.portrait(preview,sample,false,key!=="outfit"&&key!=="bottom");
           previews.push({canvas:preview,key,index:i});
           choice.prepend(preview);choice.setAttribute("aria-label",v);
         }
