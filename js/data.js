@@ -43,12 +43,18 @@
   const movieFor=shot=>{const id=shot?.a?.data?.id,form=shot?.form||shot?.a?.shift?.pending||shot?.a?.shift?.form;const clip=cutins[id==='headman'?'headman-'+form:id];return clip?.key===shot?.key?clip:null;};
   const voiceSlots = { start: "試合開始", attack: "攻撃", special: "必殺技", damage: "被弾", win: "勝利" };
   const colors = {
-    skin: ["#ffd2ae","#e9aa7b","#bd774e","#855140","#f2a7a6"],
+    skin: ["#ffd2ae","#e9aa7b","#bd774e","#855140","#f2a7a6","#ffe6cb","#dc9870","#684238"],
+    eyeColor: ["#382838","#1d1c23","#75472e","#6082a5","#4e8975","#7d5b92"],
     hairColor: ["#2b2138","#512c4c","#813e36","#f3c577","#69a9a7","#d3d2ee"],
     cloth: ["#ad3965","#3e539f","#357c70","#714eab","#c37a37","#474354"],
     glove: ["#ed567c","#6baeea","#da9744","#63b891","#b787e8","#f0d8bc"]
   };
-  const looks = { hair: ["流し髪","ショート","ツイン","ポニーテール","丸刈り","ロング","お団子","とがり髪"], outfit: ["道着","ジャケット","ノースリーブ","パーカー","スポーツ"], eyes: ["凛々しい","穏やか","快活","たれ目","つり目","細目"], face:["標準","丸顔","面長"], brows:["標準","太い","細い","上がり","下がり"], nose:["標準","小さい","丸い"], mouth:["標準","笑顔","きりっと","にっこり"], glasses:["なし","四角","丸","サングラス"], facialHair:["なし","口ひげ","あごひげ"], mark:["なし","ほくろ","そばかす","傷"], eyeSize:["小","標準","大"], eyeSpacing:["狭い","標準","広い"] };
+  const looks = { hair: ["流し髪","ショート","ツイン","ポニーテール","丸刈り","ロング","お団子","とがり髪","センター分け","ボブ","逆立ち","前髪ぱっつん"], outfit: ["道着","ジャケット","ノースリーブ","パーカー","スポーツ"], eyes: ["凛々しい","穏やか","快活","たれ目","つり目","細目"], face:["標準","丸顔","面長"], brows:["標準","太い","細い","上がり","下がり"], nose:["標準","小さい","丸い"], mouth:["標準","笑顔","きりっと","にっこり"], glasses:["なし","四角","丸","サングラス"], facialHair:["なし","口ひげ","あごひげ"], mark:["なし","ほくろ","そばかす","傷"], eyeSize:["小","標準","大"], eyeSpacing:["狭い","標準","広い"] };
+  const faceAdjustments = {
+    faceWidth:[-4,4], faceHeight:[-4,4], eyeVertical:[-5,5], eyeWidth:[-4,4], eyeHeight:[-4,4], eyeDistance:[-4,4],
+    browVertical:[-5,5], browAngle:[-4,4], noseVertical:[-5,5], noseSize:[-4,4], mouthVertical:[-5,5], mouthWidth:[-4,4],
+    glassesVertical:[-5,5], glassesSize:[-4,4], markVertical:[-5,5], markHorizontal:[-5,5]
+  };
   function bonus(input) {
     let remaining = 10;
     const result = {};
@@ -73,6 +79,7 @@
     for (const [key, choices] of Object.entries({ ...looks, ...colors })) {
       look[key] = bounded(record.look?.[key], key === "eyeSize" || key === "eyeSpacing" ? 1 : 0, 0, choices.length - 1);
     }
+    for (const [key, range] of Object.entries(faceAdjustments)) look[key]=bounded(record.look?.[key],0,range[0],range[1]);
     return {
       id: typeof record.id === "string" ? record.id.slice(0,70) : "",
       name: String(record.name || "").trim().slice(0,16) || "新しいファイター",
@@ -121,7 +128,7 @@
   const keyLabels = { ArrowLeft:"←",ArrowRight:"→",ArrowUp:"↑",ArrowDown:"↓",
     KeyQ:"Q",KeyW:"W",KeyE:"E",KeyS:"S",KeyD:"D",KeyA:"A",KeyF:"F",KeyY:"Y",KeyH:"H",
     KeyJ:"J",KeyL:"L",KeyI:"I",KeyK:"K",KeyN:"N",KeyM:"M",KeyU:"U",KeyO:"O",KeyP:"P" };
-  const api = { clamp, stats, presets, moves, specials, cutins, moviesFor, movieFor, voiceSlots, colors, looks, bonus, normalize, cast, headmanForms, profile, controls, keyLabels };
+  const api = { clamp, stats, presets, moves, specials, cutins, moviesFor, movieFor, voiceSlots, colors, looks, faceAdjustments, bonus, normalize, cast, headmanForms, profile, controls, keyLabels };
   root.Dojo = api;
   if (typeof module === "object") module.exports = api;
 })(globalThis);

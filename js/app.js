@@ -14,8 +14,8 @@
   const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+"</svg>";
   const modes = { cpu:"CPU対戦",local:"ローカル対戦",practice:"練習",online:"オンライン対戦" };
   const actionNames = { left:"左",right:"右",jump:"ジャンプ",guard:"ガード",light:"弱",heavy:"強",back:"後ろ回避",spot:"その場回避",special:"必殺",skillA:"専用技1",skillB:"専用技2" };
-  const looks = { face:"輪郭",hair:"髪型",hairColor:"髪の色",skin:"肌の色",eyes:"目の形",eyeSize:"目の大きさ",eyeSpacing:"目の間隔",brows:"眉毛",nose:"鼻",mouth:"口",glasses:"眼鏡",facialHair:"ひげ",mark:"顔の特徴",outfit:"服",cloth:"服の色",glove:"グローブの色" };
-  const colorNames = {skin:["ピーチ","サンド","ブロンズ","ブラウン","ローズ"],hairColor:["墨色","紫檀","栗色","金色","青緑","銀色"],cloth:["紅","藍","緑","紫","琥珀","炭色"],glove:["桃","水色","橙","若草","藤","生成り"]};
+  const looks = { face:"輪郭",hair:"髪型",hairColor:"髪の色",skin:"肌の色",eyes:"目の形",eyeColor:"瞳の色",eyeSize:"目の大きさ",eyeSpacing:"目の間隔",brows:"眉毛",nose:"鼻",mouth:"口",glasses:"眼鏡",facialHair:"ひげ",mark:"顔の特徴",outfit:"服",cloth:"服の色",glove:"グローブの色" };
+  const colorNames = {skin:["ピーチ","サンド","ブロンズ","ブラウン","ローズ","ライト","小麦","ダーク"],eyeColor:["こげ茶","黒","茶","青","緑","紫"],hairColor:["墨色","紫檀","栗色","金色","青緑","銀色"],cloth:["紅","藍","緑","紫","琥珀","炭色"],glove:["桃","水色","橙","若草","藤","生成り"]};
   const storageKey = "toukasonjuku.boxing.v1";
   const optionKey = "toukasonjuku.boxing.options.v1";
   function read(key, fallback) {
@@ -43,7 +43,7 @@
   let draft=fresh(), match=null, paused=false, fx=[], shake=0, accumulator=0, last=0;
   let returnFlash=0,returnTint="#fff0f7";
   let onlineSide=0, onlineEnded=false;
-  let toastTimer, editorVersion=0;
+  let toastTimer, editorVersion=0, faceZoom=false;
   const keys = new Set(), queue=[null,null];
   const gameCodes = new Set(D.controls.flatMap(map=>Object.values(map)));
   const context = $("ring").getContext("2d");
@@ -176,7 +176,7 @@
     editorVersion++;draft=fresh();editorTab="appearance";show("editor");
   }
   function redraw() {
-    D.Art.portrait($("editor-preview"),D.normalize(draft));
+    D.Art.portrait($("editor-preview"),D.normalize(draft),false,faceZoom);
   }
   function paintSaved() {
     const menu=$("saved");
@@ -227,7 +227,18 @@
     for(let i=1;i<=10;i++) sizes.append(button(String(i),()=>{draft.height=i;picked(sizes,i-1);redraw();},""));
     picked(sizes,draft.height-1);
     grid.append(field("身長（1 小柄 ↔ 10 長身）",sizes));
-    body.append(grid,node("p","note","もものすけは最小の1、桃陰は8。長身ほどパンチが少し遠くまで届き、相手の攻撃も受けやすくなります。"));
+    body.append(grid);
+    const details=node("details","face-fine");
+    const summary=node("summary","","顔の細かい調整（位置・大きさ）");details.append(summary);
+    const fine=node("div","fine-grid");
+    const labels={faceWidth:"顔の幅",faceHeight:"顔の縦幅",eyeVertical:"目の上下",eyeWidth:"目の横幅",eyeHeight:"目の縦幅",eyeDistance:"目の間隔",browVertical:"眉の上下",browAngle:"眉の角度",noseVertical:"鼻の上下",noseSize:"鼻の大きさ",mouthVertical:"口の上下",mouthWidth:"口の幅",glassesVertical:"眼鏡の上下",glassesSize:"眼鏡の大きさ",markVertical:"顔の特徴の上下",markHorizontal:"顔の特徴の左右"};
+    for(const [key,label] of Object.entries(labels)){
+      const wrap=node("label","fine-control"), heading=node("span","",label), value=node("output","",String(draft.look[key]||0)), input=node("input");
+      input.type="range";input.min=D.faceAdjustments[key][0];input.max=D.faceAdjustments[key][1];input.step=1;input.value=draft.look[key]||0;input.setAttribute("aria-label",label);
+      input.addEventListener("input",()=>{draft.look[key]=Number(input.value);value.textContent=input.value;redraw();});wrap.append(heading,value,input);fine.append(wrap);
+    }
+    const reset=button("顔の調整をリセット",()=>{for(const key of Object.keys(D.faceAdjustments))draft.look[key]=0;paintTab();document.querySelector(".face-fine").open=true;redraw();},"button secondary");
+    details.append(fine,reset);body.append(details,node("p","note","もものすけは最小の1、桃陰は8。長身ほどパンチが少し遠くまで届き、相手の攻撃も受けやすくなります。"));
   }
   function ability(body) {
     const points=node("span","points");
@@ -669,6 +680,7 @@
   $("tab-editor").onclick=()=>show("editor");
   $$(".new-fighter").forEach(b=>b.onclick=openNew);
   $$("#modes button").forEach(b=>b.onclick=()=>{if(mode==="online" && b.dataset.mode!=="online")network.close();mode=b.dataset.mode;paintLobby();});
+  $("preview-zoom").onclick=()=>{faceZoom=!faceZoom;$("preview-zoom").setAttribute("aria-pressed",String(faceZoom));$("preview-zoom").textContent=faceZoom?"全身を表示":"顔を拡大";redraw();};
   $("online-host").onclick=()=>{network.selfFighter=D.onlineFighter(getFighter(0));network.open();};
   $("online-join").onclick=()=>{const code=$("online-join-code").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(!/^[A-HJ-NP-Z2-9]{8}$/.test(code)){notify("8文字の招待コードを入力してください。");return;}network.selfFighter=D.onlineFighter(getFighter(0));network.open(code);};
   $("online-copy").onclick=async()=>{try{await navigator.clipboard.writeText($("online-code").value);notify("招待コードをコピーしました。");}catch{$("online-code").select();notify("表示された招待コードをコピーしてください。");}};

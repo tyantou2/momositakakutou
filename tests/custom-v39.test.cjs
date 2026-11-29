@@ -10,4 +10,14 @@ test('new appearance options survive saving and online character validation with
  assert.deepEqual(received.look,f.look);assert.equal(received.speed,f.speed);assert.equal(received.height,f.height);
  for(const key of Object.keys(D.looks))assert.equal(f.look[key],D.looks[key].length-1);
 });
+test('fine adjustments retain all supported values online, clamp invalid values, and leave old characters unchanged',()=>{
+ const old=D.normalize({id:'custom-old',look:{hair:1}});
+ for(const key of Object.keys(D.faceAdjustments))assert.equal(old.look[key],0);
+ const look=Object.fromEntries(Object.entries(D.faceAdjustments).map(([key,[min,max]],i)=>[key,i%2?min:max]));
+ const f=D.normalize({id:'custom-fine',heightScale:10,look});
+ const remote=D.onlineFighter(JSON.parse(JSON.stringify(f)));
+ for(const key of Object.keys(look))assert.equal(remote.look[key],look[key],key);
+ const malformed=D.normalize({look:{eyeWidth:999,eyeHeight:-999,mouthWidth:NaN}});
+ assert.equal(malformed.look.eyeWidth,4);assert.equal(malformed.look.eyeHeight,-4);assert.equal(malformed.look.mouthWidth,0);
+});
 
