@@ -20,4 +20,13 @@ test('fine adjustments retain all supported values online, clamp invalid values,
  const malformed=D.normalize({look:{eyeWidth:999,eyeHeight:-999,mouthWidth:NaN}});
  assert.equal(malformed.look.eyeWidth,4);assert.equal(malformed.look.eyeHeight,-4);assert.equal(malformed.look.mouthWidth,0);
 });
+test('expanded hairstyles, face parts, colors and adjustments survive storage and network validation',()=>{
+ assert.ok(D.looks.hair.length>=36);assert.ok(D.looks.eyes.length>=16);assert.ok(D.looks.face.length>=12);assert.ok(D.colors.hairColor.length>=20);
+ const look={};for(const [key,values] of Object.entries({...D.looks,...D.colors}))look[key]=values.length-1;
+ for(const [key,[min,max]] of Object.entries(D.faceAdjustments))look[key]=max;
+ const saved=D.normalize({id:'custom-new',name:'ファイター',heightScale:10,look});const remote=D.onlineFighter(JSON.parse(JSON.stringify(saved)));
+ assert.deepEqual(remote.look,saved.look);for(const [key,value] of Object.entries(look))assert.equal(remote.look[key],value,key);
+ const old=D.normalize({id:'custom-old',heightScale:10,look:{hair:1,skin:2}});
+ assert.equal(old.look.hair,1);assert.equal(old.look.skin,2);assert.equal(old.look.pantsColor,0);assert.equal(old.look.eyeColor,0);assert.equal(old.look.browSize,0);
+});
 

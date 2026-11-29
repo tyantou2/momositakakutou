@@ -49,3 +49,9 @@ button,button *,[role="button"],[role="button"] *{user-select:none;-webkit-user-
 
 @media(min-width:801px){.workshop .studio{position:sticky;top:12px}}
 
+.appearance-heading{margin:24px 0 12px;color:#ffd5e5;font-size:15px;border-bottom:1px solid #59405e;padding-bottom:7px}.appearance-heading:first-of-type{margin-top:10px}
+
+.visual-options{gap:7px}.visual-options button{width:72px;min-height:91px;padding:3px;display:flex;align-items:center;flex-direction:column;justify-content:flex-start;gap:2px;line-height:1.15;word-break:break-all}.visual-options canvas{width:60px;height:60px;border-radius:5px;background:#362841;pointer-events:none}.visual-options button[aria-pressed=true] canvas{background:#5e3a59}
+
+.appearance-nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.appearance-nav button{background:#302039;border:1px solid #76516e;border-radius:20px;padding:6px 10px;font-size:12px}.appearance-heading,.face-fine{scroll-margin-top:20px}
+
