@@ -61,13 +61,15 @@
     hairBack:["おまかせ","ショート","ボブ","ロング","ウェーブ","ポニーテール","ツインテール","三つ編み","お団子","サイドテール","刈り上げ","ふんわり","外はね"],
     outfit:["道着","ジャケット","ノースリーブ","パーカー","スポーツ","Tシャツ","シャツ","ベスト","ストライプ","チャンピオン","柔道着","ユニフォーム"],
     eyes:["凛々しい","穏やか","快活","たれ目","つり目","細目","まんまる","大きい瞳","半目","眠そう","きらきら","まつ毛","切れ長","三日月","やさしい","鋭い"],
-    face:["標準","丸顔","面長","卵形","四角","逆三角","ひし形","小顔","ほっそり","ふっくら","角ばった","やわらか"],
+    faceView:["斜め顔","正面顔"], face:["標準","丸顔","面長","卵形","四角","逆三角","ひし形","小顔","ほっそり","ふっくら","角ばった","やわらか"],
     brows:["標準","太い","細い","上がり","下がり","直線","短い","長い","山形","やわらか","困り眉","きりり"],
     nose:["標準","小さい","丸い","点","三角","すっと","丸鼻","小さな線","立体"],
     mouth:["標準","笑顔","きりっと","にっこり","への字","開いた口","小さな口","大きな笑顔","まっすぐ","にやり","おどろき","厚い唇"],
     glasses:["なし","四角","丸","サングラス","細い四角","大きな丸","楕円","スポーツ","ブロー","ハート"],
     facialHair:["なし","口ひげ","あごひげ","短いひげ","フルひげ","カイゼル","やぎひげ"],
     mark:["なし","ほくろ","そばかす","傷","泣きぼくろ","ほおの傷","星","ハート","左右そばかす"],
+    faceDetail:["なし","頬を赤く","頬のくぼみ","目の下の線","額のしわ","笑いじわ","薄いそばかす","ほお紅"],
+    ears:["標準","小さい","大きい","丸い","とがった"],
     headwear:["なし","はちまき","鉢巻き結び","キャップ","ニット帽","ベレー帽","リボン","小さな王冠","ヘアバンド"],
     earrings:["なし","ピアス","大きなピアス","フープ","星","しずく","イヤリング"],
     eyeSize:["小","標準","大"], eyeSpacing:["狭い","標準","広い"]
@@ -82,7 +84,7 @@
   const faceAdjustments = {
     faceWidth:[-4,4], faceHeight:[-4,4], eyeVertical:[-5,5], eyeWidth:[-4,4], eyeHeight:[-4,4], eyeDistance:[-4,4],
     browVertical:[-5,5], browAngle:[-4,4], noseVertical:[-5,5], noseSize:[-4,4], mouthVertical:[-5,5], mouthWidth:[-4,4],
-    glassesVertical:[-5,5], glassesSize:[-4,4], markVertical:[-5,5], markHorizontal:[-5,5], browSize:[-4,4], browDistance:[-4,4], noseHorizontal:[-5,5], mouthHorizontal:[-5,5], facialHairVertical:[-5,5], eyeAngle:[-4,4], glassesWidth:[-4,4], glassesHorizontal:[-5,5], mouthHeight:[-4,4], hairFrontVertical:[-4,4]
+    glassesVertical:[-5,5], glassesSize:[-4,4], markVertical:[-5,5], markHorizontal:[-5,5], browSize:[-4,4], browDistance:[-4,4], noseHorizontal:[-5,5], mouthHorizontal:[-5,5], facialHairVertical:[-5,5], eyeAngle:[-4,4], glassesWidth:[-4,4], glassesHorizontal:[-5,5], mouthHeight:[-4,4], hairFrontVertical:[-4,4], earVertical:[-4,4], earSize:[-4,4]
   };
   function bonus(input) {
     let remaining = 10;

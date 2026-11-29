@@ -29,4 +29,11 @@ test('expanded hairstyles, face parts, colors and adjustments survive storage an
  const old=D.normalize({id:'custom-old',heightScale:10,look:{hair:1,skin:2}});
  assert.equal(old.look.hair,1);assert.equal(old.look.skin,2);assert.equal(old.look.pantsColor,0);assert.equal(old.look.eyeColor,0);assert.equal(old.look.browSize,0);
 });
+test('older fighters retain their original angle and newly chosen front faces survive online sharing',()=>{
+ const old=D.normalize({id:'custom-old',heightScale:10,look:{hair:2,eyes:1}});
+ assert.equal(old.look.faceView,0);
+ const front=D.normalize({id:'custom-front',heightScale:10,look:{faceView:1,hairFront:3,hairBack:5,eyes:42,glasses:2,eyeAngle:-2}});
+ const remote=D.onlineFighter(JSON.parse(JSON.stringify(front)));
+ assert.equal(remote.look.faceView,1);assert.deepEqual(remote.look,front.look);
+});
 

@@ -14,7 +14,7 @@
   const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+"</svg>";
   const modes = { cpu:"CPU対戦",local:"ローカル対戦",practice:"練習",online:"オンライン対戦" };
   const actionNames = { left:"左",right:"右",jump:"ジャンプ",guard:"ガード",light:"弱",heavy:"強",back:"後ろ回避",spot:"その場回避",special:"必殺",skillA:"専用技1",skillB:"専用技2" };
-  const looks = { face:"輪郭",hair:"髪型",hairFront:"前髪",hairBack:"後ろ髪",hairColor:"髪の色",skin:"肌の色",eyes:"目の形",eyeColor:"瞳の色",eyeSize:"目の大きさ",eyeSpacing:"目の間隔",brows:"眉毛",browColor:"眉の色",nose:"鼻",mouth:"口",lipColor:"口の色",glasses:"眼鏡",glassesColor:"眼鏡の色",facialHair:"ひげ",mark:"顔の特徴",headwear:"帽子・飾り",earrings:"耳飾り",accessoryColor:"飾りの色",outfit:"服",cloth:"服の色",pantsColor:"ズボンの色",shoeColor:"靴の色",glove:"グローブの色" };
+  const looks = { faceView:"顔の向き",face:"輪郭",ears:"耳の形",hair:"髪型",hairFront:"前髪",hairBack:"後ろ髪",hairColor:"髪の色",skin:"肌の色",eyes:"目の形",eyeColor:"瞳の色",eyeSize:"目の大きさ",eyeSpacing:"目の間隔",brows:"眉毛",browColor:"眉の色",nose:"鼻",mouth:"口",lipColor:"口の色",glasses:"眼鏡",glassesColor:"眼鏡の色",facialHair:"ひげ",mark:"顔の特徴",faceDetail:"肌の特徴",headwear:"帽子・飾り",earrings:"耳飾り",accessoryColor:"飾りの色",outfit:"服",cloth:"服の色",pantsColor:"ズボンの色",shoeColor:"靴の色",glove:"グローブの色" };
   const colorNames = {skin:["ピーチ","サンド","ブロンズ","ブラウン","ローズ","ライト","小麦","ダーク"],eyeColor:["こげ茶","黒","茶","青","緑","紫"],hairColor:["墨色","紫檀","栗色","金色","青緑","銀色"],cloth:["紅","藍","緑","紫","琥珀","炭色"],glove:["桃","水色","橙","若草","藤","生成り"]};
   const storageKey = "toukasonjuku.boxing.v1";
   const optionKey = "toukasonjuku.boxing.options.v1";
@@ -55,7 +55,7 @@
   const inBattle = () => screen==="battle" && match && !paused && match.phase!=="over";
   D.Touch.setup({canUse:()=>inBattle()&&!$("dialog").open,locked:()=>!!match?.inputLocked(match.fighters[mode==="online"?onlineSide:0]),gesture:()=>D.Audio.init()});
   function fresh() {
-    return { ...D.normalize(D.presets.balanced), name:"" };
+    const f=D.normalize(D.presets.balanced);f.look.faceView=1;return {...f,name:""};
   }
   function node(tag, cls, content) {
     const el=document.createElement(tag);
@@ -210,10 +210,19 @@
   }
   function appearance(body) {
     body.append(node("h2","","外見パーツ"));
+    const samples=[
+      ["短髪・眼鏡",{faceView:1,face:4,hair:1,hairColor:6,eyes:8,brows:1,nose:5,mouth:8,glasses:1,eyeWidth:2,browVertical:2}],
+      ["長髪・やさしい",{faceView:1,face:3,hairFront:3,hairBack:3,hairColor:9,eyes:14,eyeColor:2,mouth:1,brows:9,faceWidth:-2}],
+      ["丸顔・元気",{faceView:1,face:1,hairFront:4,hairBack:6,hairColor:3,eyes:6,eyeSize:2,mouth:7,skin:5}],
+      ["面長・ひげ",{faceView:1,face:2,hair:32,skin:3,brows:1,eyes:12,nose:8,mouth:4,facialHair:4,glasses:2}]
+    ];
+    const templates=node("div","sample-faces");templates.setAttribute("role","group");templates.setAttribute("aria-label","顔の作成例");
+    for(const [label,look] of samples){const choice=button(label,()=>{draft.look=D.normalize({...draft,look}).look;paintTab();redraw();},"");const canvas=node("canvas");canvas.width=68;canvas.height=68;canvas.setAttribute("aria-hidden","true");D.Art.portrait(canvas,D.normalize({...draft,look}),false,true);choice.prepend(canvas);choice.setAttribute("aria-label",label);templates.append(choice);}
+    body.append(node("p","note","作成例を土台にするか、下のパーツから自由に作れます。作成例を選ぶと外見が置き換わります。"),templates);
     const categories=[
-      ["顔と髪",["face","skin","hair","hairFront","hairBack","hairColor"]],
+      ["顔と髪",["faceView","face","ears","skin","hair","hairFront","hairBack","hairColor"]],
       ["目と眉",["eyes","eyeColor","eyeSize","eyeSpacing","brows","browColor"]],
-      ["鼻・口・顔の特徴",["nose","mouth","lipColor","facialHair","mark"]],
+      ["鼻・口・顔の特徴",["nose","mouth","lipColor","facialHair","mark","faceDetail"]],
       ["眼鏡と飾り",["glasses","glassesColor","headwear","earrings","accessoryColor"]],
       ["服と身長",["outfit","cloth","pantsColor","shoeColor","glove"]]
     ];
@@ -226,7 +235,7 @@
     for (const [key,label] of Object.entries(looks)) {
       const palette=D.colors[key];
       const values=palette || D.looks[key];
-      const visualOptions=["hair","hairFront","hairBack","face","eyes","brows","nose","mouth","glasses","facialHair","mark","outfit","headwear","earrings"].includes(key);
+      const visualOptions=["hair","hairFront","hairBack","face","ears","eyes","brows","nose","mouth","glasses","facialHair","mark","faceDetail","outfit","headwear","earrings"].includes(key);
       const group=node("div",palette?"swatches":visualOptions?"segments visual-options":"segments");
       const block=field(label,group),pageSize=visualOptions?12:values.length;
       const pager=node("div","option-pager"),pageText=node("span",""),pages=Math.ceil(values.length/pageSize);
@@ -263,7 +272,7 @@
     const details=node("details","face-fine");
     const summary=node("summary","","顔の細かい調整（位置・大きさ）");details.append(summary);
     const fine=node("div","fine-grid");
-    const labels={faceWidth:"顔の幅",faceHeight:"顔の縦幅",eyeVertical:"目の上下",eyeWidth:"目の横幅",eyeHeight:"目の縦幅",eyeDistance:"目の間隔",browVertical:"眉の上下",browAngle:"眉の角度",noseVertical:"鼻の上下",noseSize:"鼻の大きさ",mouthVertical:"口の上下",mouthWidth:"口の幅",glassesVertical:"眼鏡の上下",glassesSize:"眼鏡の大きさ",markVertical:"顔の特徴の上下",markHorizontal:"顔の特徴の左右",browSize:"眉の大きさ",browDistance:"眉の間隔",noseHorizontal:"鼻の左右",mouthHorizontal:"口の左右",facialHairVertical:"ひげの上下",eyeAngle:"目の角度",glassesWidth:"眼鏡の横幅",glassesHorizontal:"眼鏡の左右",mouthHeight:"口の縦幅",hairFrontVertical:"前髪の上下"};
+    const labels={faceWidth:"顔の幅",faceHeight:"顔の縦幅",eyeVertical:"目の上下",eyeWidth:"目の横幅",eyeHeight:"目の縦幅",eyeDistance:"目の間隔",browVertical:"眉の上下",browAngle:"眉の角度",noseVertical:"鼻の上下",noseSize:"鼻の大きさ",mouthVertical:"口の上下",mouthWidth:"口の幅",glassesVertical:"眼鏡の上下",glassesSize:"眼鏡の大きさ",markVertical:"顔の特徴の上下",markHorizontal:"顔の特徴の左右",browSize:"眉の大きさ",browDistance:"眉の間隔",noseHorizontal:"鼻の左右",mouthHorizontal:"口の左右",facialHairVertical:"ひげの上下",eyeAngle:"目の角度",glassesWidth:"眼鏡の横幅",glassesHorizontal:"眼鏡の左右",mouthHeight:"口の縦幅",hairFrontVertical:"前髪の上下",earVertical:"耳の上下",earSize:"耳の大きさ"};
     for(const [key,label] of Object.entries(labels)){
       const wrap=node("label","fine-control"), heading=node("span","",label), value=node("output","",String(draft.look[key]||0)), input=node("input");
       input.type="range";input.min=D.faceAdjustments[key][0];input.max=D.faceAdjustments[key][1];input.step=1;input.value=draft.look[key]||0;input.setAttribute("aria-label",label);
