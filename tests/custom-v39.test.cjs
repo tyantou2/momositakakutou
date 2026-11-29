@@ -36,4 +36,13 @@ test('older fighters retain their original angle and newly chosen front faces su
  const remote=D.onlineFighter(JSON.parse(JSON.stringify(front)));
  assert.equal(remote.look.faceView,1);assert.deepEqual(remote.look,front.look);
 });
+test('independent eye and hair refinements retain valid values across online sharing and default to the old look',()=>{
+ const old=D.normalize({id:'custom-old',heightScale:10,look:{eyes:6,hair:8}});
+ for(const k of ['whiteWidth','whiteHeight','pupilWidth','pupilHeight','hairWidth','hairHeight','hairPartFlip'])assert.equal(old.look[k],0,k);
+ const look={faceView:1,eyes:60,hairFront:16,hairPartFlip:1,whiteWidth:4,whiteHeight:-4,pupilWidth:-4,pupilHeight:4,hairWidth:3,hairHeight:-2};
+ const next=D.normalize({id:'custom-new',heightScale:10,look});const remote=D.onlineFighter(JSON.parse(JSON.stringify(next)));
+ for(const [k,v] of Object.entries(look))assert.equal(remote.look[k],v,k);
+ const bad=D.normalize({look:{whiteWidth:200,pupilHeight:-99,hairWidth:NaN,hairPartFlip:99}});
+ assert.equal(bad.look.whiteWidth,4);assert.equal(bad.look.pupilHeight,-4);assert.equal(bad.look.hairWidth,0);assert.equal(bad.look.hairPartFlip,1);
+});
 
