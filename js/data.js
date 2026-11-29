@@ -57,6 +57,8 @@
   };
   const looks = {
     hair:["流し髪","ショート","ツイン","ポニーテール","丸刈り","ロング","お団子","とがり髪","センター分け","ボブ","逆立ち","前髪ぱっつん","短髪・左分け","短髪・右分け","短髪・前髪","ショートボブ","外はねボブ","内巻きボブ","ロング・左分け","ロング・右分け","ロング・前髪","ウェーブロング","三つ編み","ハーフアップ","高いポニーテール","低いポニーテール","サイドテール","ツイン三つ編み","ふわふわ","くせ毛","モヒカン","坊主","スキンヘッド","オールバック","七三分け","マッシュ"],
+    hairFront:["おまかせ","左流し","右流し","センター分け","ぱっつん","短い前髪","斜め前髪","M字","ジグザグ","ふんわり","分け目なし","後ろ流し","おでこ出し"],
+    hairBack:["おまかせ","ショート","ボブ","ロング","ウェーブ","ポニーテール","ツインテール","三つ編み","お団子","サイドテール","刈り上げ","ふんわり","外はね"],
     outfit:["道着","ジャケット","ノースリーブ","パーカー","スポーツ","Tシャツ","シャツ","ベスト","ストライプ","チャンピオン","柔道着","ユニフォーム"],
     eyes:["凛々しい","穏やか","快活","たれ目","つり目","細目","まんまる","大きい瞳","半目","眠そう","きらきら","まつ毛","切れ長","三日月","やさしい","鋭い"],
     face:["標準","丸顔","面長","卵形","四角","逆三角","ひし形","小顔","ほっそり","ふっくら","角ばった","やわらか"],
@@ -70,10 +72,17 @@
     earrings:["なし","ピアス","大きなピアス","フープ","星","しずく","イヤリング"],
     eyeSize:["小","標準","大"], eyeSpacing:["狭い","標準","広い"]
   };
+  // Independent visual parts yield over 169 front/back combinations, in
+  // addition to the original hairstyles; names refer to our own artwork.
+  looks.eyes.push(...Array.from({length:44},(_,i)=>`目のスタイル ${i+17}`));
+  looks.brows.push(...Array.from({length:12},(_,i)=>`眉のスタイル ${i+13}`));
+  looks.nose.push(...Array.from({length:9},(_,i)=>`鼻のスタイル ${i+10}`));
+  looks.mouth.push(...Array.from({length:24},(_,i)=>`口のスタイル ${i+13}`));
+  looks.glasses.push(...Array.from({length:10},(_,i)=>`眼鏡のスタイル ${i+11}`));
   const faceAdjustments = {
     faceWidth:[-4,4], faceHeight:[-4,4], eyeVertical:[-5,5], eyeWidth:[-4,4], eyeHeight:[-4,4], eyeDistance:[-4,4],
     browVertical:[-5,5], browAngle:[-4,4], noseVertical:[-5,5], noseSize:[-4,4], mouthVertical:[-5,5], mouthWidth:[-4,4],
-    glassesVertical:[-5,5], glassesSize:[-4,4], markVertical:[-5,5], markHorizontal:[-5,5], browSize:[-4,4], browDistance:[-4,4], noseHorizontal:[-5,5], mouthHorizontal:[-5,5], facialHairVertical:[-5,5]
+    glassesVertical:[-5,5], glassesSize:[-4,4], markVertical:[-5,5], markHorizontal:[-5,5], browSize:[-4,4], browDistance:[-4,4], noseHorizontal:[-5,5], mouthHorizontal:[-5,5], facialHairVertical:[-5,5], eyeAngle:[-4,4], glassesWidth:[-4,4], glassesHorizontal:[-5,5], mouthHeight:[-4,4], hairFrontVertical:[-4,4]
   };
   function bonus(input) {
     let remaining = 10;

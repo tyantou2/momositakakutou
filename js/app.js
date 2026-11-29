@@ -14,7 +14,7 @@
   const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+"</svg>";
   const modes = { cpu:"CPU対戦",local:"ローカル対戦",practice:"練習",online:"オンライン対戦" };
   const actionNames = { left:"左",right:"右",jump:"ジャンプ",guard:"ガード",light:"弱",heavy:"強",back:"後ろ回避",spot:"その場回避",special:"必殺",skillA:"専用技1",skillB:"専用技2" };
-  const looks = { face:"輪郭",hair:"髪型",hairColor:"髪の色",skin:"肌の色",eyes:"目の形",eyeColor:"瞳の色",eyeSize:"目の大きさ",eyeSpacing:"目の間隔",brows:"眉毛",browColor:"眉の色",nose:"鼻",mouth:"口",lipColor:"口の色",glasses:"眼鏡",glassesColor:"眼鏡の色",facialHair:"ひげ",mark:"顔の特徴",headwear:"帽子・飾り",earrings:"耳飾り",accessoryColor:"飾りの色",outfit:"服",cloth:"服の色",pantsColor:"ズボンの色",shoeColor:"靴の色",glove:"グローブの色" };
+  const looks = { face:"輪郭",hair:"髪型",hairFront:"前髪",hairBack:"後ろ髪",hairColor:"髪の色",skin:"肌の色",eyes:"目の形",eyeColor:"瞳の色",eyeSize:"目の大きさ",eyeSpacing:"目の間隔",brows:"眉毛",browColor:"眉の色",nose:"鼻",mouth:"口",lipColor:"口の色",glasses:"眼鏡",glassesColor:"眼鏡の色",facialHair:"ひげ",mark:"顔の特徴",headwear:"帽子・飾り",earrings:"耳飾り",accessoryColor:"飾りの色",outfit:"服",cloth:"服の色",pantsColor:"ズボンの色",shoeColor:"靴の色",glove:"グローブの色" };
   const colorNames = {skin:["ピーチ","サンド","ブロンズ","ブラウン","ローズ","ライト","小麦","ダーク"],eyeColor:["こげ茶","黒","茶","青","緑","紫"],hairColor:["墨色","紫檀","栗色","金色","青緑","銀色"],cloth:["紅","藍","緑","紫","琥珀","炭色"],glove:["桃","水色","橙","若草","藤","生成り"]};
   const storageKey = "toukasonjuku.boxing.v1";
   const optionKey = "toukasonjuku.boxing.options.v1";
@@ -211,36 +211,49 @@
   function appearance(body) {
     body.append(node("h2","","外見パーツ"));
     const categories=[
-      ["顔と髪",["face","skin","hair","hairColor"]],
+      ["顔と髪",["face","skin","hair","hairFront","hairBack","hairColor"]],
       ["目と眉",["eyes","eyeColor","eyeSize","eyeSpacing","brows","browColor"]],
       ["鼻・口・顔の特徴",["nose","mouth","lipColor","facialHair","mark"]],
       ["眼鏡と飾り",["glasses","glassesColor","headwear","earrings","accessoryColor"]],
       ["服と身長",["outfit","cloth","pantsColor","shoeColor","glove"]]
     ];
     const previews=[];let refreshFrame=0;
-    const refreshPreviews=()=>{cancelAnimationFrame(refreshFrame);refreshFrame=requestAnimationFrame(()=>{if(!body.isConnected)return;for(const {canvas,key,index} of previews){const sample=D.normalize({...draft,look:{...draft.look,[key]:index}});D.Art.portrait(canvas,sample,false,key!=="outfit");}});};
+    const sampleLook=(key,index)=>({...draft.look,...(key==="hair"?{hairFront:0,hairBack:0}:{}),[key]:index});
+    const refreshPreviews=()=>{cancelAnimationFrame(refreshFrame);refreshFrame=requestAnimationFrame(()=>{if(!body.isConnected)return;for(const {canvas,key,index} of previews){const sample=D.normalize({...draft,look:sampleLook(key,index)});D.Art.portrait(canvas,sample,false,key!=="outfit");}});};
     const grids={};
     const jumps=node("nav","appearance-nav");jumps.setAttribute("aria-label","外見の項目へ移動");body.append(jumps);
     for(const [name,keys] of categories){const heading=node("h3","appearance-heading",name),grid=node("div","field-grid");heading.tabIndex=-1;jumps.append(button(name,()=>{heading.scrollIntoView({behavior:"smooth",block:"start"});heading.focus({preventScroll:true});},""));body.append(heading,grid);for(const key of keys)grids[key]=grid;}
     for (const [key,label] of Object.entries(looks)) {
       const palette=D.colors[key];
       const values=palette || D.looks[key];
-      const visualOptions=["hair","face","eyes","brows","nose","mouth","glasses","facialHair","mark","outfit","headwear","earrings"].includes(key);
+      const visualOptions=["hair","hairFront","hairBack","face","eyes","brows","nose","mouth","glasses","facialHair","mark","outfit","headwear","earrings"].includes(key);
       const group=node("div",palette?"swatches":visualOptions?"segments visual-options":"segments");
-      values.forEach((v,i)=>{
-        const choice=button(palette?"":v,()=>{draft.look[key]=i;picked(group,i);redraw();refreshPreviews();},"");
+      const block=field(label,group),pageSize=visualOptions?12:values.length;
+      const pager=node("div","option-pager"),pageText=node("span",""),pages=Math.ceil(values.length/pageSize);
+      let page=Math.floor(draft.look[key]/pageSize);
+      const prev=button("前へ",()=>{page--;renderPage();},""),next=button("次へ",()=>{page++;renderPage();},"");
+      function renderPage(){
+       for(let j=previews.length-1;j>=0;j--)if(previews[j].key===key)previews.splice(j,1);
+       group.replaceChildren();
+       values.slice(page*pageSize,(page+1)*pageSize).forEach((v,offset)=>{
+        const i=page*pageSize+offset;
+        const choice=button(palette?"":v,()=>{draft.look[key]=i;if(key==="hair"){draft.look.hairFront=0;draft.look.hairBack=0;paintTab();redraw();return;}picked(group,offset);redraw();refreshPreviews();},"");
         if(visualOptions){
           const preview=node("canvas");preview.width=68;preview.height=68;preview.setAttribute("aria-hidden","true");
-          const sample=D.normalize({...draft,look:{...draft.look,[key]:i}});
+          const sample=D.normalize({...draft,look:sampleLook(key,i)});
           D.Art.portrait(preview,sample,false,key!=="outfit");
           previews.push({canvas:preview,key,index:i});
           choice.prepend(preview);choice.setAttribute("aria-label",v);
         }
         if(palette){choice.style.setProperty("--swatch",v);const colorLabel=colorNames[key]?.[i] || "色 "+(i+1)+"（"+v+"）";choice.title=colorLabel;choice.setAttribute("aria-label",colorLabel);}
         group.append(choice);
-      });
-      picked(group,draft.look[key]);
-      grids[key].append(field(label,group));
+       });
+       picked(group,draft.look[key]-page*pageSize);
+       prev.disabled=page===0;next.disabled=page===pages-1;pageText.textContent=`${page+1} / ${pages}`;
+      }
+      renderPage();
+      if(pages>1){prev.setAttribute("aria-label",label+"の前のページ");next.setAttribute("aria-label",label+"の次のページ");pager.append(prev,pageText,next);block.append(pager);}
+      grids[key].append(block);
     }
     const grid=grids.outfit;
     const sizes=node("div","segments");
@@ -250,7 +263,7 @@
     const details=node("details","face-fine");
     const summary=node("summary","","顔の細かい調整（位置・大きさ）");details.append(summary);
     const fine=node("div","fine-grid");
-    const labels={faceWidth:"顔の幅",faceHeight:"顔の縦幅",eyeVertical:"目の上下",eyeWidth:"目の横幅",eyeHeight:"目の縦幅",eyeDistance:"目の間隔",browVertical:"眉の上下",browAngle:"眉の角度",noseVertical:"鼻の上下",noseSize:"鼻の大きさ",mouthVertical:"口の上下",mouthWidth:"口の幅",glassesVertical:"眼鏡の上下",glassesSize:"眼鏡の大きさ",markVertical:"顔の特徴の上下",markHorizontal:"顔の特徴の左右",browSize:"眉の大きさ",browDistance:"眉の間隔",noseHorizontal:"鼻の左右",mouthHorizontal:"口の左右",facialHairVertical:"ひげの上下"};
+    const labels={faceWidth:"顔の幅",faceHeight:"顔の縦幅",eyeVertical:"目の上下",eyeWidth:"目の横幅",eyeHeight:"目の縦幅",eyeDistance:"目の間隔",browVertical:"眉の上下",browAngle:"眉の角度",noseVertical:"鼻の上下",noseSize:"鼻の大きさ",mouthVertical:"口の上下",mouthWidth:"口の幅",glassesVertical:"眼鏡の上下",glassesSize:"眼鏡の大きさ",markVertical:"顔の特徴の上下",markHorizontal:"顔の特徴の左右",browSize:"眉の大きさ",browDistance:"眉の間隔",noseHorizontal:"鼻の左右",mouthHorizontal:"口の左右",facialHairVertical:"ひげの上下",eyeAngle:"目の角度",glassesWidth:"眼鏡の横幅",glassesHorizontal:"眼鏡の左右",mouthHeight:"口の縦幅",hairFrontVertical:"前髪の上下"};
     for(const [key,label] of Object.entries(labels)){
       const wrap=node("label","fine-control"), heading=node("span","",label), value=node("output","",String(draft.look[key]||0)), input=node("input");
       input.type="range";input.min=D.faceAdjustments[key][0];input.max=D.faceAdjustments[key][1];input.step=1;input.value=draft.look[key]||0;input.setAttribute("aria-label",label);
