@@ -14,7 +14,7 @@
   const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+"</svg>";
   const modes = { cpu:"CPU対戦",local:"ローカル対戦",practice:"練習",online:"オンライン対戦" };
   const actionNames = { left:"左",right:"右",jump:"ジャンプ",guard:"ガード",light:"弱",heavy:"強",back:"後ろ回避",spot:"その場回避",special:"必殺",skillA:"専用技1",skillB:"専用技2" };
-  const looks = { faceView:"顔の向き",face:"輪郭",ears:"耳の形",hair:"髪型",hairFront:"前髪",hairBack:"後ろ髪",hairPartFlip:"前髪の向き",hairColor:"髪の色",skin:"肌の色",eyes:"目の形",eyeColor:"瞳の色",eyeSize:"目の大きさ",eyeSpacing:"目の間隔",brows:"眉毛",browColor:"眉の色",nose:"鼻",mouth:"口",lipColor:"口の色",glasses:"眼鏡",glassesColor:"眼鏡の色",facialHair:"ひげ",mark:"顔の特徴",faceDetail:"肌の特徴",headwear:"帽子・飾り",earrings:"耳飾り",accessoryColor:"飾りの色",outfit:"服",bottom:"ボトムス",socks:"靴下",cloth:"服の色",pantsColor:"ズボンの色",shoeColor:"靴の色",glove:"グローブの色" };
+  const looks = { faceView:"顔の向き",face:"輪郭",ears:"耳の形",hair:"髪型",hairFront:"前髪",hairBack:"後ろ髪",hairPartFlip:"前髪の向き",hairColor:"髪の色",skin:"肌の色",eyes:"目の形",eyelashes:"まつ毛",eyeColor:"瞳の色",eyeSize:"目の大きさ",eyeSpacing:"目の間隔",brows:"眉毛",browColor:"眉の色",nose:"鼻",mouth:"口",lipColor:"口の色",glasses:"眼鏡",glassesColor:"眼鏡の色",facialHair:"ひげ",mark:"顔の特徴",faceDetail:"肌の特徴",headwear:"帽子・飾り",earrings:"耳飾り",accessoryColor:"飾りの色",outfit:"服",bottom:"ボトムス",socks:"靴下",cloth:"服の色",pantsColor:"ズボンの色",shoeColor:"靴の色",glove:"グローブの色" };
   const colorNames = {skin:["ピーチ","サンド","ブロンズ","ブラウン","ローズ","ライト","小麦","ダーク"],eyeColor:["こげ茶","黒","茶","青","緑","紫"],hairColor:["墨色","紫檀","栗色","金色","青緑","銀色"],cloth:["紅","藍","緑","紫","琥珀","炭色"],glove:["桃","水色","橙","若草","藤","生成り"]};
   const storageKey = "toukasonjuku.boxing.v1";
   const optionKey = "toukasonjuku.boxing.options.v1";
@@ -221,7 +221,7 @@
     body.append(node("p","note","作成例を土台にするか、下のパーツから自由に作れます。作成例を選ぶと外見が置き換わります。"),templates);
     const categories=[
       ["顔と髪",["faceView","face","ears","skin","hair","hairFront","hairBack","hairPartFlip","hairColor"]],
-      ["目と眉",["eyes","eyeColor","eyeSize","eyeSpacing","brows","browColor"]],
+      ["目と眉",["eyes","eyelashes","eyeColor","eyeSize","eyeSpacing","brows","browColor"]],
       ["鼻・口・顔の特徴",["nose","mouth","lipColor","facialHair","mark","faceDetail"]],
       ["眼鏡と飾り",["glasses","glassesColor","headwear","earrings","accessoryColor"]],
       ["服と身長",["outfit","bottom","socks","cloth","pantsColor","shoeColor","glove"]]
@@ -272,7 +272,7 @@
     const details=node("details","face-fine");
     const summary=node("summary","","顔の細かい調整（位置・大きさ）");details.append(summary);
     const fine=node("div","fine-grid");
-    const labels={headSize:"頭の大きさ（見た目のみ）",faceWidth:"顔の幅",faceHeight:"顔の縦幅",eyeVertical:"目の上下",eyeWidth:"目の横幅",eyeHeight:"目の縦幅",eyeDistance:"目の間隔",browVertical:"眉の上下",browAngle:"眉の角度",noseVertical:"鼻の上下",noseSize:"鼻の大きさ",mouthVertical:"口の上下",mouthWidth:"口の幅",glassesVertical:"眼鏡の上下",glassesSize:"眼鏡の大きさ",markVertical:"顔の特徴の上下",markHorizontal:"顔の特徴の左右",browSize:"眉の大きさ",browDistance:"眉の間隔",noseHorizontal:"鼻の左右",mouthHorizontal:"口の左右",facialHairVertical:"ひげの上下",eyeAngle:"目の角度",glassesWidth:"眼鏡の横幅",glassesHorizontal:"眼鏡の左右",mouthHeight:"口の縦幅",hairFrontVertical:"前髪の上下",earVertical:"耳の上下",earSize:"耳の大きさ",whiteWidth:"白目の横幅",whiteHeight:"白目の縦幅",pupilWidth:"瞳の横幅",pupilHeight:"瞳の縦幅",hairWidth:"髪全体の横幅",hairHeight:"髪全体の高さ"};
+    const labels={bodySize:"体の大きさ（見た目のみ）",headSize:"頭の大きさ（見た目のみ）",faceWidth:"顔の幅",faceHeight:"顔の縦幅",eyeVertical:"目の上下",eyeWidth:"目の横幅",eyeHeight:"目の縦幅",eyeDistance:"目の間隔",browVertical:"眉の上下",browAngle:"眉の角度",noseVertical:"鼻の上下",noseSize:"鼻の大きさ",mouthVertical:"口の上下",mouthWidth:"口の幅",glassesVertical:"眼鏡の上下",glassesSize:"眼鏡の大きさ",markVertical:"顔の特徴の上下",markHorizontal:"顔の特徴の左右",browSize:"眉の大きさ",browDistance:"眉の間隔",noseHorizontal:"鼻の左右",mouthHorizontal:"口の左右",facialHairVertical:"ひげの上下",eyeAngle:"目の角度",glassesWidth:"眼鏡の横幅",glassesHorizontal:"眼鏡の左右",mouthHeight:"口の縦幅",hairFrontVertical:"前髪の上下",earVertical:"耳の上下",earSize:"耳の大きさ",whiteWidth:"白目の横幅",whiteHeight:"白目の縦幅",pupilWidth:"瞳の横幅",pupilHeight:"瞳の縦幅",hairWidth:"髪全体の横幅",hairHeight:"髪全体の高さ"};
     for(const [key,label] of Object.entries(labels)){
       const wrap=node("label","fine-control"), heading=node("span","",label), value=node("output","",String(draft.look[key]||0)), input=node("input");
       input.type="range";input.min=D.faceAdjustments[key][0];input.max=D.faceAdjustments[key][1];input.step=1;input.value=draft.look[key]||0;input.setAttribute("aria-label",label);

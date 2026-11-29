@@ -44,6 +44,8 @@
   }
   function custom(c,f,walk,extension,guard) {
     const a=f.look;
+    const bodyScale=1+a.bodySize*.055;
+    c.save();c.translate(0,96*(1-bodyScale));
     const skin=D.colors.skin[a.skin], hair=D.colors.hairColor[a.hairColor], cloth=D.colors.cloth[a.cloth], g=D.colors.glove[a.glove];
     const hg=paint(c,-17,-156,53,blend(hair,"#ffd7ec",.26),blend(hair,"#191225",.37));
     const cg=paint(c,-1,-57,48,blend(cloth,"#f9e3fc",.27),blend(cloth,"#301b42",.46));
@@ -82,6 +84,7 @@
       if(back===13){shape(c,hg,p=>{p.moveTo(-37,-140);p.quadraticCurveTo(-48,-142,-49,-130);p.lineTo(-58,-116);p.lineTo(-48,-119);p.lineTo(-52,-109);p.quadraticCurveTo(-38,-112,-35,-124);});ellipse(c,-40,-134,4,4,cloth);}
     }
     c.restore();c.restore();c.restore();
+    c.save();c.translate(0,-96);c.scale(bodyScale,bodyScale);c.translate(0,96);
     for (const side of [-1,1]) {
       const x=side*18, stride=walk*side;
       line(c,[[x*.72,-44],[x+stride*.6,-27],[x+stride,-9]],outline,21);
@@ -132,6 +135,7 @@
     } else {
       shape(c,"#fff8ed",p=>{p.moveTo(-14,-84);p.lineTo(0,-76);p.lineTo(12,-85);p.lineTo(5,-69);p.lineTo(-4,-69);});
     }
+    c.restore();
     c.save();c.translate(0,-96);c.scale(1+a.headSize*.07,1+a.headSize*.07);c.translate(0,96);
     if(a.faceView===1)D.FrontFace.draw(c,a);
     else {
@@ -214,6 +218,7 @@
       ellipse(c,x,y,ex*(1+a.whiteWidth*.10),ey*(1+a.whiteHeight*.10),"#fff6e8");
       c.save();c.clip();ellipse(c,x+(a.eyes===60?0:2),y+(a.eyes===60?2:0),(a.eyes===60?1.8:a.eyes===61?4.8:a.eyes>=62?ex*.83:ex*(a.eyes===7?.82:generatedEye>=0?.43+eyeFinish*.09:.63))*(1+a.pupilWidth*.12),(a.eyes===60?2.4:a.eyes===61?7.5:a.eyes>=62?ey*.88:ey*.8)*(1+a.pupilHeight*.12),D.colors.eyeColor[a.eyeColor],null);
       if(a.eyes!==60)ellipse(c,x+3,y-3,1.6,2,"#ffffff",null);c.restore();
+      if(a.eyelashes){for(let j=0;j<a.eyelashes;j++)line(c,[[x+ex-1,y-ey*.5+j*3],[x+ex+3,y-ey*.8+j*2]],outline,1.5);}
       if(a.eyes===3||a.eyes===4)line(c,[[x-7,y-ey+(a.eyes===3?-2:2)],[x+7,y-ey+(a.eyes===3?2:-2)]],outline,2.5);
       if(a.eyes===8||a.eyes===9)line(c,[[x-ex,y-ey*.5],[x+ex,y-ey*.5]],outline,a.eyes===9?3:2);
       if(a.eyes===10){ellipse(c,x-1,y-1,2,2,"#fff",null);ellipse(c,x+4,y+3,1,1,"#fff",null);}
@@ -290,12 +295,14 @@
     c.restore();c.restore();
     }
     c.restore();
+    c.save();c.translate(0,-96);c.scale(bodyScale,bodyScale);c.translate(0,96);
     // The near arm overlaps the torso; its resting glove stays behind the far glove.
     const fore=[2+extension*.80,-76-extension*.10-(guard?11:0)];
     const shoulder=[-18,-73],elbow=[-23+extension*.36,-57-extension*.07-(guard?3:0)];
     line(c,[shoulder,elbow,fore],outline,19);
     line(c,[shoulder,elbow,fore],a.outfit===2?skin:cloth,15);
     glove(c,fore[0],fore[1],11,g);
+    c.restore();c.restore();
   }
   function mascot(c,f,height,extension,guard,pose={}) {
     const img = images[f.id];

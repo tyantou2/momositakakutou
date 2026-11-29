@@ -66,4 +66,14 @@ test('new eyes and bangs survive save and online transfer with older choices unc
  const previous=D.normalize({id:'custom-old',heightScale:10,look:{eyes:61,hairFront:17}});
  assert.equal(previous.look.eyes,61);assert.equal(previous.look.hairFront,17);
 });
+test('eyelashes, curved brows and visual body size persist without altering combat',()=>{
+ const base=D.normalize({id:'custom-old',heightScale:10});
+ assert.equal(base.look.bodySize,0);assert.equal(base.look.eyelashes,0);
+ for(const eyelashes of [0,1,2,3])for(const brows of [24,25]){
+  const f=D.normalize({...base,look:{...base.look,eyelashes,brows,bodySize:-4}});
+  const remote=D.onlineFighter(JSON.parse(JSON.stringify(f)));
+  assert.equal(remote.look.eyelashes,eyelashes);assert.equal(remote.look.brows,brows);assert.equal(remote.look.bodySize,-4);
+  assert.deepEqual(D.profile(f),D.profile(base));
+ }
+});
 

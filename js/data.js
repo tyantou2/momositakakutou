@@ -62,7 +62,7 @@
     outfit:["道着","ジャケット","ノースリーブ","パーカー","スポーツ","Tシャツ","シャツ","ベスト","ストライプ","チャンピオン","柔道着","ユニフォーム","白えりセーター"],
     bottom:["長ズボン","ショートパンツ","スカート"], socks:["なし","短い靴下","長い靴下"],
     eyes:["凛々しい","穏やか","快活","たれ目","つり目","細目","まんまる","大きい瞳","半目","眠そう","きらきら","まつ毛","切れ長","三日月","やさしい","鋭い"],
-    faceView:["斜め顔","正面顔"], hairPartFlip:["そのまま","左右反転"], face:["標準","丸顔","面長","卵形","四角","逆三角","ひし形","小顔","ほっそり","ふっくら","角ばった","やわらか"],
+    eyelashes:["なし","目尻に一本","目尻に二本","上向き三本"], faceView:["斜め顔","正面顔"], hairPartFlip:["そのまま","左右反転"], face:["標準","丸顔","面長","卵形","四角","逆三角","ひし形","小顔","ほっそり","ふっくら","角ばった","やわらか"],
     brows:["標準","太い","細い","上がり","下がり","直線","短い","長い","山形","やわらか","困り眉","きりり"],
     nose:["標準","小さい","丸い","点","三角","すっと","丸鼻","小さな線","立体"],
     mouth:["標準","笑顔","きりっと","にっこり","への字","開いた口","小さな口","大きな笑顔","まっすぐ","にやり","おどろき","厚い唇"],
@@ -80,11 +80,12 @@
   looks.eyes.push(...Array.from({length:44},(_,i)=>`目のスタイル ${i+17}`));
   looks.eyes.push("丸い白目・小さな瞳","縦長・大きな瞳","黒目がちな縦長","細い縦長の瞳","丸い黒目・小さな白目");
   looks.brows.push(...Array.from({length:12},(_,i)=>`眉のスタイル ${i+13}`));
+  looks.brows.push("細い上弧","細い短い弧");
   looks.nose.push(...Array.from({length:9},(_,i)=>`鼻のスタイル ${i+10}`));
   looks.mouth.push(...Array.from({length:24},(_,i)=>`口のスタイル ${i+13}`));
   looks.glasses.push(...Array.from({length:10},(_,i)=>`眼鏡のスタイル ${i+11}`));
   const faceAdjustments = {
-    headSize:[-4,3], faceWidth:[-4,4], faceHeight:[-4,4], eyeVertical:[-5,5], eyeWidth:[-4,4], eyeHeight:[-4,4], eyeDistance:[-4,4],
+    bodySize:[-4,0], headSize:[-4,3], faceWidth:[-4,4], faceHeight:[-4,4], eyeVertical:[-5,5], eyeWidth:[-4,4], eyeHeight:[-4,4], eyeDistance:[-4,4],
     browVertical:[-5,5], browAngle:[-4,4], noseVertical:[-5,5], noseSize:[-4,4], mouthVertical:[-5,5], mouthWidth:[-4,4],
     glassesVertical:[-5,5], glassesSize:[-4,4], markVertical:[-5,5], markHorizontal:[-5,5], browSize:[-4,4], browDistance:[-4,4], noseHorizontal:[-5,5], mouthHorizontal:[-5,5], facialHairVertical:[-5,5], eyeAngle:[-4,4], glassesWidth:[-4,4], glassesHorizontal:[-5,5], mouthHeight:[-4,4], hairFrontVertical:[-4,4], earVertical:[-4,4], earSize:[-4,4], whiteWidth:[-4,4],whiteHeight:[-4,4],pupilWidth:[-4,4],pupilHeight:[-4,4],hairWidth:[-4,4],hairHeight:[-4,4]
   };
