@@ -1,7 +1,7 @@
 (function(D) {
   "use strict";
   // Connection fixes do not change combat compatibility or invalidate v3.7 rooms.
-  const VERSION="dojo-4.6",PREFIX="momoshita-v46-";
+  const VERSION="dojo-4.7",PREFIX="momoshita-v47-";
   const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>alphabet[n%alphabet.length]).join("");
   function fighter(record) {

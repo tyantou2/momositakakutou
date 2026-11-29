@@ -48,6 +48,7 @@
     const hg=paint(c,-17,-156,53,blend(hair,"#ffd7ec",.26),blend(hair,"#191225",.37));
     const cg=paint(c,-1,-57,48,blend(cloth,"#f9e3fc",.27),blend(cloth,"#301b42",.46));
     const sg=paint(c,-1,-130,53,blend(skin,"#fff8dc",.37),blend(skin,"#af496c",.37));
+    c.save();c.translate(0,-96);c.scale(1+a.headSize*.07,1+a.headSize*.07);c.translate(0,96);
     c.save();c.translate(4,-135);c.scale(1+a.faceWidth*.035,1+a.faceHeight*.035);c.translate(-4,135);
     c.save();c.translate(0,-145);c.scale(1+a.hairWidth*.07,1+a.hairHeight*.07);c.translate(0,145);
     if (a.faceView!==1 && !a.hairBack && [2,3,5,6,9].includes(a.hair)) {
@@ -80,7 +81,7 @@
       if(back===12){ellipse(c,-39,-140,14,25,hg);shape(c,hg,p=>{p.moveTo(-49,-123);p.lineTo(-58,-127);p.lineTo(-51,-111);p.lineTo(-36,-119);});}
       if(back===13){shape(c,hg,p=>{p.moveTo(-37,-140);p.quadraticCurveTo(-48,-142,-49,-130);p.lineTo(-58,-116);p.lineTo(-48,-119);p.lineTo(-52,-109);p.quadraticCurveTo(-38,-112,-35,-124);});ellipse(c,-40,-134,4,4,cloth);}
     }
-    c.restore();c.restore();
+    c.restore();c.restore();c.restore();
     for (const side of [-1,1]) {
       const x=side*18, stride=walk*side;
       line(c,[[x*.72,-44],[x+stride*.6,-27],[x+stride,-9]],outline,21);
@@ -90,9 +91,10 @@
       line(c,[[x+stride-5,-3],[x+stride+13,-3]],"#e0b3b3",2);
     }
     if(a.bottom)shape(c,D.colors.pantsColor[a.pantsColor],p=>{p.moveTo(-25,-46);p.lineTo(25,-46);p.lineTo(a.bottom===2?32:25,-28);p.quadraticCurveTo(0,-23,a.bottom===2?-32:-25,-28);});
-    line(c,[[-20,-73],[-32,-57],[-26,-81]],outline,22);
-    line(c,[[-20,-73],[-32,-57],[-26,-81]],cloth,18);
-    glove(c,-25,-83-(guard?8:0),10,g);
+    const rearShoulder=[-19,-75],rearElbow=[-32,-62],rearWrist=[-34,-78-(guard?7:0)];
+    line(c,[rearShoulder,rearElbow,rearWrist],outline,18);
+    line(c,[rearShoulder,rearElbow,rearWrist],a.outfit===2?skin:cloth,14);
+    glove(c,rearWrist[0],rearWrist[1],10,g);
     shape(c,cg,p=>{p.moveTo(-21,-85);p.quadraticCurveTo(2,-105,27,-84);p.quadraticCurveTo(42,-64,30,-37);p.quadraticCurveTo(3,-26,-28,-39);p.quadraticCurveTo(-37,-67,-21,-85);});
     shape(c,skin,p=>{p.moveTo(-7,-101);p.lineTo(17,-101);p.lineTo(16,-87);p.quadraticCurveTo(5,-81,-7,-88);});
     if (a.outfit===0) {
@@ -129,6 +131,7 @@
     } else {
       shape(c,"#fff8ed",p=>{p.moveTo(-14,-84);p.lineTo(0,-76);p.lineTo(12,-85);p.lineTo(5,-69);p.lineTo(-4,-69);});
     }
+    c.save();c.translate(0,-96);c.scale(1+a.headSize*.07,1+a.headSize*.07);c.translate(0,96);
     if(a.faceView===1)D.FrontFace.draw(c,a);
     else {
     c.save();c.translate(4,-135);c.scale(1+a.faceWidth*.035,1+a.faceHeight*.035);c.translate(-4,135);
@@ -283,11 +286,12 @@
     if(a.mark===8){for(const x of [-15,-9,-3,34,38,42])ellipse(c,x,-119,1.4,1.4,"#a45d56",null);}
     c.restore();c.restore();
     }
-    const fore=[36+extension*.62,-78-extension*.16-(guard?14:0)];
-    const shoulder=[16,-69];
-    line(c,[shoulder,[25+extension*.22,-54],fore],outline,24);
-    line(c,[shoulder,[25+extension*.22,-54],fore],a.outfit===2?skin:cloth,20);
-    glove(c,fore[0],fore[1],12,g);
+    c.restore();
+    const fore=[39+extension*.62,-73-extension*.10-(guard?11:0)];
+    const shoulder=[25,-74],elbow=[35+extension*.31,-60-extension*.07-(guard?3:0)];
+    line(c,[shoulder,elbow,fore],outline,19);
+    line(c,[shoulder,elbow,fore],a.outfit===2?skin:cloth,15);
+    glove(c,fore[0],fore[1],11,g);
   }
   function mascot(c,f,height,extension,guard,pose={}) {
     const img = images[f.id];
@@ -331,7 +335,7 @@
     const p=D.profile(f);
     const h=canvas.height*(icon ? .77 : .69*p.visual);
     c.save();
-    if(faceZoom){c.translate(canvas.width*.5,canvas.height*.48);c.scale(2.15,2.15);c.translate(-canvas.width*.49,-(canvas.height*.92-h*.76));}
+    if(faceZoom){const focus=f.image ? .76 : (96+39*(1+f.look.headSize*.07))/181;c.translate(canvas.width*.5,canvas.height*.48);c.scale(2.15,2.15);c.translate(-canvas.width*.49,-(canvas.height*.92-h*focus));}
     ellipse(c,canvas.width*.5,canvas.height*.93,canvas.width*.25,canvas.height*.031,"#100d1d64",null);
     draw(c,f,canvas.width*.49,canvas.height*.92,h,1);
     c.restore();

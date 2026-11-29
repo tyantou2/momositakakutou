@@ -51,4 +51,10 @@ test('new clothes and hairstyle survive storage and online sharing without chang
  const remote=D.onlineFighter(JSON.parse(JSON.stringify(f)));
  for(const k of ['hairFront','hairBack','outfit','bottom','socks'])assert.equal(remote.look[k],f.look[k]);
 });
+test('head size changes only appearance and survives saving and online transfer',()=>{
+ const base=D.normalize({id:'custom-size',heightScale:10,look:{faceView:1}});
+ const small=D.normalize({...base,look:{...base.look,headSize:-4}});
+ assert.equal(base.look.headSize,0);assert.equal(D.onlineFighter(JSON.parse(JSON.stringify(small))).look.headSize,-4);
+ assert.deepEqual(D.profile(small),D.profile(base));
+});
 

@@ -84,7 +84,7 @@
   looks.mouth.push(...Array.from({length:24},(_,i)=>`口のスタイル ${i+13}`));
   looks.glasses.push(...Array.from({length:10},(_,i)=>`眼鏡のスタイル ${i+11}`));
   const faceAdjustments = {
-    faceWidth:[-4,4], faceHeight:[-4,4], eyeVertical:[-5,5], eyeWidth:[-4,4], eyeHeight:[-4,4], eyeDistance:[-4,4],
+    headSize:[-4,3], faceWidth:[-4,4], faceHeight:[-4,4], eyeVertical:[-5,5], eyeWidth:[-4,4], eyeHeight:[-4,4], eyeDistance:[-4,4],
     browVertical:[-5,5], browAngle:[-4,4], noseVertical:[-5,5], noseSize:[-4,4], mouthVertical:[-5,5], mouthWidth:[-4,4],
     glassesVertical:[-5,5], glassesSize:[-4,4], markVertical:[-5,5], markHorizontal:[-5,5], browSize:[-4,4], browDistance:[-4,4], noseHorizontal:[-5,5], mouthHorizontal:[-5,5], facialHairVertical:[-5,5], eyeAngle:[-4,4], glassesWidth:[-4,4], glassesHorizontal:[-5,5], mouthHeight:[-4,4], hairFrontVertical:[-4,4], earVertical:[-4,4], earSize:[-4,4], whiteWidth:[-4,4],whiteHeight:[-4,4],pupilWidth:[-4,4],pupilHeight:[-4,4],hairWidth:[-4,4],hairHeight:[-4,4]
   };
