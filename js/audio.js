@@ -10,6 +10,7 @@
   const announced=new Set(),superClips=new Map();
   for(const clip of Object.values(D.cutins).filter(c=>c.voice)){const track=new Audio(clip.voice);track.preload="auto";superClips.set(clip.voice,track);}
   let lastCallout=new WeakMap();
+  const resultNodes=new Set();let lastUi=0;
   function init() {
     if (muted && !audio) return;
     try {
@@ -44,7 +45,7 @@
     muted=value;
     if(masterGain)masterGain.gain.value=muted?0:1;
     if (value) {
-      stopVoices();
+      stopVoices();stopEffects();
     } else init();
   }
   async function voice(data,offset=0) {
@@ -158,9 +159,29 @@
       case "tired": tone(216,86,.33,.15,"triangle");break;
       case "evade": tone(410,811,.13,.085,"sine");break;
       case "perfect": tone(410,822,.19,.12,"triangle");tone(690,1160,.19,.10,"sine",.075);break;
-      case "over": tone(233,392,.21,.12,"triangle");tone(349,523,.35,.13,"triangle",.12);callout(e.a,"win");break;
+      case "over": callout(e.a,"win");break;
     }
   }
+  // Original Web Audio sounds, routed through the same effects bus as the game.
+  function stopEffects(){for(const source of resultNodes){try{source.stop();}catch{}}resultNodes.clear();}
+  function musicalNote(frequency,start,duration,volume){
+    if(muted||!audio||audio.state!=="running")return;
+    for(const [harmonic,weight] of [[1,1],[2,.22],[3,.08]]){
+      const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+start;
+      osc.type=harmonic===1?"triangle":"sine";osc.frequency.setValueAtTime(frequency*harmonic,t);
+      gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(volume*weight,t+.025);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+      osc.connect(gain).connect(sfxBus);resultNodes.add(osc);osc.onended=()=>resultNodes.delete(osc);osc.start(t);osc.stop(t+duration+.01);
+    }
+  }
+  function ko(){if(muted)return;init();thump(.22,.22,720);tone(92,32,.24,.19,"sine");tone(310,185,.16,.09,"triangle",.09);}
+  function resultSound(kind){
+    if(muted)return;init();stopEffects();
+    if(kind==="victory"){
+      [[392,0,.34],[494,.17,.34],[587,.34,.42],[784,.55,1.65],[659,.55,1.55],[523,.55,1.55]].forEach(([f,t,d])=>musicalNote(f,t,d,.060));
+    }else if(kind==="defeat"){musicalNote(196,0,.45,.06);musicalNote(146,.18,.6,.055);}
+    else {musicalNote(330,0,.38,.05);musicalNote(294,.22,.5,.05);}
+  }
+  function ui(kind){const now=performance.now();if(muted||now-lastUi<100)return;lastUi=now;init();if(kind==="back")tone(360,230,.075,.025,"sine");else if(kind==="select")tone(480,530,.055,.022,"sine");else if(kind==="rematch")tone(440,680,.12,.035,"triangle");else tone(510,650,.065,.025,"sine");}
   function superVoice(event) {
     const clip=D.movieFor(event);if(!clip?.voice)return;
     const key=event.serial+":"+event.a.index+":"+event.key;
@@ -182,5 +203,6 @@
   }
   function setPaused(value){paused=value;if(audio){if(paused)audio.suspend().catch(()=>{});else init();}}
   function visibility(value){hidden=!value;if(hidden){stopVoices();if(audio)audio.suspend().catch(()=>{});}else if(!paused)init();}
-  D.Audio={init,mute,voice,event,intro,stopVoices,superVoice,dialogueVoice,resetSupers,configure,loadBuffer,setPaused,visibility,status:()=>({state:audio?.state||"uninitialized",voices:voices.size,cache:buffers.size,volumes,muted,paused,hidden,masterGain:masterGain?.gain.value??0})};
+  D.Audio={init,mute,voice,event,intro,stopVoices,stopEffects,ko,resultSound,ui,superVoice,dialogueVoice,resetSupers,configure,loadBuffer,setPaused,visibility,status:()=>({state:audio?.state||"uninitialized",voices:voices.size,effects:resultNodes.size,cache:buffers.size,volumes,muted,paused,hidden,masterGain:masterGain?.gain.value??0})};
 })(Dojo);
+

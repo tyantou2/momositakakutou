@@ -150,7 +150,7 @@
     const visual = .59 + .08 * (height - 1);
     return {
       speed, power, toughness, tempo, stamina, dodge, guard,
-      walk: 174 + 11 * speed, hp: 475 + 6 * toughness, damage: .85 + .027 * power,
+      walk: 174 + 11 * speed, hp: Math.round((475 + 6 * toughness) * .85), damage: .85 + .027 * power,
       wind: 1.15 - .029 * tempo, staminaMax: 76 + 4 * stamina, regen: 13 + 1.45 * stamina,
       inv: 10 + dodge, dodgeSpeed: 310 + 13 * dodge,
       guardCost: 1.12 - .056 * guard, chip: .19 - .014 * guard,

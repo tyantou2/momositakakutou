@@ -43,7 +43,7 @@
   let draft=fresh(), match=null, paused=false, fx=[], shake=0, accumulator=0, last=0;
   let returnFlash=0,returnTint="#fff0f7";
   let onlineSide=0, onlineEnded=false;
-  let toastTimer, editorVersion=0, faceZoom=false;
+  let toastTimer, editorVersion=0, faceZoom=false, resultTimer=0;
   const keys = new Set(), queue=[null,null];
   const gameCodes = new Set(D.controls.flatMap(map=>Object.values(map)));
   const context = $("ring").getContext("2d");
@@ -94,10 +94,11 @@
   }
   function show(page) {
     if (page!=="battle" && screen==="battle") {
+      clearTimeout(resultTimer);$("ko-banner").hidden=true;D.Audio.stopEffects();
       if(mode==="online"){network.close();onlineEnded=true;}
       D.VideoCutIn.stop();
       D.Music.stop(0);D.Audio.setPaused(true);
-      D.Audio.stopVoices();match=null;paused=false;clearKeys();
+      D.Audio.stopVoices();D.Audio.setPaused(false);match=null;paused=false;clearKeys();
     }
     if (page!==screen) D.Audio.stopVoices();
     screen=page;
@@ -468,7 +469,7 @@
       const credits=node("div","music-credits");credits.append(node("strong","","音楽クレジット"));
       for(const track of Object.values(D.Music.tracks)){const p=node("p","",track.title+" — "+track.artist+" / ");const a=node("a","","配布元");a.href=track.source;a.target="_blank";a.rel="noopener";p.append(a);credits.append(p);}
       const license=node("a","","CC BY 4.0（抜粋・ループ編集・音量調整）");license.href="https://creativecommons.org/licenses/by/4.0/";license.target="_blank";license.rel="noopener";credits.append(license);content.append(credits);
-      const movieCredits=node('p','','蒼閃・一文字v13は提供された完成A案の音楽・効果音を使用。決め音はKenney（CC0）。Five Armiesは旧版の同梱曲です。');const movieLicense=node('a','','動画音声の素材・利用条件');movieLicense.href='assets/yan-azure-audio-v13-LICENSE.md';movieLicense.target='_blank';movieLicense.rel='noopener';movieCredits.append(movieLicense);credits.append(movieCredits);
+      const movieCredits=node('p','','蒼閃・一文字v13は提供された完成A案の音楽・効果音を使用。決め音はKenney（CC0）。Five Armiesは旧版の同梱曲です。');const movieLicense=node('a','','動画音声の素材・利用条件');movieLicense.href='assets/yan-azure-audio-v13-LICENSE.md';movieLicense.target='_blank';movieLicense.rel='noopener';movieCredits.append(movieLicense);credits.append(movieCredits);const effects=node("p","","KO・リザルト・操作音：本作オリジナルの合成音。 ");const effectsInfo=node("a","","効果音について");effectsInfo.href="assets/result-audio-CREDITS.md";effectsInfo.target="_blank";effectsInfo.rel="noopener";effects.append(effectsInfo);credits.append(effects);
     });
   }
   function clearKeys() {
@@ -491,6 +492,7 @@
     }else if(wasBattle && onlineEnded)notify(message);
   }
   function start(options) {
+    clearTimeout(resultTimer);$("ko-banner").hidden=true;D.Audio.stopEffects();
     D.Audio.setPaused(false);D.Audio.init();
     D.VideoCutIn.prepare(options?.fighters||[getFighter(0),getFighter(1)],true);
     if(mode==="online" && !options?.fighters){network.setFighter(getFighter(0));network.ready();return;}
@@ -643,6 +645,7 @@
       }
     }
     D.Music.update(match.cinematic);
+    if(match.phase==="over")shake*=.85;
     context.clearRect(0,0,1280,650);
     context.save();
     if(settings.motion && !paused && shake>.3 && !match.cinematic) context.translate(Math.sin(now)*shake,Math.cos(now)*shake*.44);
@@ -668,7 +671,16 @@
       const film=mode==="online"?!!D.movieFor(event) && settings.motion:D.VideoCutIn.holds(match.cinematic);
       D.Audio.event(event,film);
       if(["crushRelease","rushRelease","azureRelease"].includes(event.type) && mode==="online"){returnFlash=8;returnTint=event.key==="azure"?"#dfffff":"#fff0f7";}
-      if(event.type==="over"){D.Music.stop(.65);onlineEnded=true;result();continue;}
+      if(event.type==="over"){
+        D.Music.stop(.35);onlineEnded=true;clearKeys();$("pause").disabled=true;
+        const finished=match;
+        if(match.result.reason==="KO"){
+          D.Audio.ko();shake=settings.motion?10:0;const banner=$("ko-banner");banner.hidden=false;
+          banner.classList.toggle("still",!settings.motion);
+          resultTimer=setTimeout(()=>{if(screen==="battle"&&match===finished){banner.hidden=true;result();}},settings.motion?850:120);
+        }else result();
+        continue;
+      }
       if(!["fight","swing","step","jump","special","crushRelease","rushRelease","azureRelease","morphRelease","specialVoice","cutinDialogue"].includes(event.type))fx.push({...event,age:0});
       if(event.heavy)shake=event.type==="block"?3:7;
       if(event.rushFinish)shake=4;
@@ -687,16 +699,23 @@
   }
   function result() {
     clearKeys();$("pause").disabled=true;
-    const {winner,reason}=match.result;
-    const [a,b]=match.fighters;
-    const title=winner===null?"引き分け":mode==="cpu"?(winner===0?"勝利":"敗北"):sideLabel(winner)+" の勝利";
-    const stats=node("div","result-stats");
-    for(const [tag,label] of [["hit","命中"],["block","ガード"],["evade","回避"]]) {
-      const item=node("span","",label);item.append(node("b","",a.tally[tag]+" / "+b.tally[tag]));stats.append(item);
-    }
-    const hp=match.fighters.map(f=>Math.round(f.hp/f.p.hp*100)+"%").join(" − ");
-    const actions=mode==="online"?[["対戦準備へ",()=>show("lobby"),true]]:[["再戦",start,true],["対戦準備へ",()=>show("lobby")],["キャラを調整",openSelectedEditor]];
-    overlay(reason,title,(winner===null?"":match.fighters[winner].data.name+" ｜ ")+"残り体力 "+hp,actions,stats);
+    const {winner,reason}=match.result,[a,b]=match.fighters;
+    const localSide=mode==="online"?onlineSide:0;
+    const outcome=winner===null?"draw":mode==="local"?"victory":winner===localSide?"victory":"defeat";
+    const title=outcome==="draw"?"DRAW":outcome==="defeat"?"DEFEAT":"VICTORY";
+    const chosen=winner===null?match.fighters[localSide]:outcome==="defeat"?match.fighters[localSide]:match.fighters[winner];
+    const appearance=D.Headman.look(chosen),form=chosen.shift?.form;
+    const tint=form==="thermae"?"#f4c77b":form==="nozaki"?"#9db8ff":({momokage:"#ff9dbe",momonosuke:"#f8a3c7",yan:"#74e9f5",headman:"#a3e1d8"})[chosen.data.id]||D.colors.cloth[chosen.data.look.cloth];
+    const card=node("div","result result-showcase "+outcome);card.style.setProperty("--result-accent",tint);card.classList.toggle("still",!settings.motion);card.setAttribute("role","region");card.setAttribute("aria-label",title);
+    const art=node("canvas","result-portrait");art.width=300;art.height=380;art.setAttribute("role","img");art.setAttribute("aria-label",chosen.data.name+"の立ち絵");D.Art.portrait(art,appearance,true);
+    const panel=node("div","result-panel"),intro=node("div","eyebrow",reason==="KO"?"KNOCK OUT":"TIME UP");
+    panel.append(intro,node("h2","result-title",title),node("h3","result-name",winner===null?"引き分け":(mode==="local"?sideLabel(winner)+"  ":"")+match.fighters[winner].data.name+" の勝利"));
+    if(form)panel.append(node("p","result-form",D.Headman.forms[form]?.name||""));
+    const hp=node("p","result-hp","残りHP　"+match.fighters.map((f,i)=>sideLabel(i)+" "+Math.ceil(f.hp)+" / "+f.p.hp).join("　 ·　 "));panel.append(hp);
+    const stats=node("div","result-stats");for(const [tag,label] of [["hit","命中"],["block","ガード"],["evade","回避"]]){const item=node("span","",label);item.append(node("b","",a.tally[tag]+" / "+b.tally[tag]));stats.append(item);}panel.append(stats);
+    const row=node("div","actions");const actions=mode==="online"?[["対戦準備へ戻る",()=>show("lobby"),true]]:[["再戦する",start,true],["対戦準備へ戻る",()=>show("lobby")]];
+    for(const [name,fn,primary] of actions)row.append(button(name,fn,primary?"button primary":undefined));panel.append(row);card.append(art,panel);
+    $("battle-overlay").replaceChildren(card);$("battle-overlay").hidden=false;D.Audio.resultSound(outcome);row.firstChild?.focus({preventScroll:true});
   }
   function togglePause() {
     if(mode==="online"){show("lobby");return;}
@@ -732,6 +751,7 @@
   document.addEventListener("visibilitychange",()=>{D.Audio.visibility(!document.hidden);D.VideoCutIn.suspend(document.hidden);if(document.hidden){clearKeys();if(inBattle() && mode!=="online")togglePause();}});
   window.addEventListener("pagehide",()=>{clearKeys();D.Audio.visibility(false);D.VideoCutIn.suspend(true);});
   window.addEventListener("pageshow",()=>{D.VideoCutIn.suspend(document.hidden);D.Audio.visibility(!document.hidden);});
+  document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled||b.closest(".touch-pad")||screen==="battle"&&match?.phase==="fight")return;const label=b.textContent||"";D.Audio.ui(label.includes("再戦")?"rematch":label.includes("戻る")?"back":b.classList.contains("fighter-card")?"select":"confirm");});
   $$("[data-icon]").forEach(el=>{el.innerHTML=icon(el.dataset.icon);});
   $("settings").innerHTML=icon("settings");
   $("settings").onclick=options;$("help").onclick=help;
