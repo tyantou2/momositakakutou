@@ -53,14 +53,15 @@
     c.save();c.translate(0,-96);c.scale(1+a.headSize*.07,1+a.headSize*.07);c.translate(0,96);
     c.save();c.translate(4,-135);c.scale(1+a.faceWidth*.035,1+a.faceHeight*.035);c.translate(-4,135);
     c.save();c.translate(0,-145);c.scale(1+a.hairWidth*.07,1+a.hairHeight*.07);c.translate(0,145);
-    if (a.faceView!==1 && !a.hairBack && [2,3,5,6,9].includes(a.hair)) {
+    if(a.faceView!==1&&a.customHairEnabled)D.CustomHair.draw(c,a,"back");
+    if (a.faceView!==1 && !a.customHairEnabled && !a.hairBack && [2,3,5,6,9].includes(a.hair)) {
       ellipse(c,-44,-138,a.hair===9?13:17,a.hair===2?31:a.hair===5?51:a.hair===9?27:42,hg);
       if (a.hair===2) ellipse(c,38,-143,15,26,hg);
       if (a.hair===5) ellipse(c,35,-141,10,35,hg);
       ellipse(c,-38,-160,6,7,cloth);
       if(a.hair===6){ellipse(c,-35,-165,11,11,hg);ellipse(c,33,-166,11,11,hg);}
     }
-    if(a.faceView!==1 && !a.hairBack && a.hair>=12 && a.hair<28){
+    if(a.faceView!==1 && !a.customHairEnabled && !a.hairBack && a.hair>=12 && a.hair<28){
       const style=a.hair-12, isLong=style>=6, tail=style>=12;
       if(isLong){
         if(tail){ellipse(c,-43,-154,9,9,hair);ellipse(c,-50,-127,style%3===0?11:15,style%3===1?30:38,hg);}
@@ -69,7 +70,7 @@
         if(style===11)ellipse(c,-39,-156,8,8,cloth);
       }else if(style>=3){ellipse(c,-39,-145,14,23,hg);ellipse(c,34,-145,12,20,hg);}
     }
-    if(a.faceView!==1 && a.hairBack){
+    if(a.faceView!==1 && !a.customHairEnabled && a.hairBack){
       const back=a.hairBack;
       if(back===1){ellipse(c,-39,-145,12,20,hg);}
       if(back===2||back===3||back===4){ellipse(c,-39,-139,15,back===2?26:back===3?49:45,hg);ellipse(c,34,-142,11,back===2?22:back===3?38:32,hg);}
@@ -145,7 +146,7 @@
     if(a.ears===4)shape(c,sg,p=>{p.moveTo(-38,-128+a.earVertical);p.lineTo(-47,-144+a.earVertical);p.lineTo(-44,-121+a.earVertical);});
     shape(c,sg,p=>{const f=a.face,wide=({1:56,3:51,5:56,7:47,8:47,9:60,11:54})[f]||53,chin=({2:-89,3:-92,5:-91,6:-91,8:-89,9:-94,10:-94,11:-100})[f]||-97;p.moveTo(-36,-149);p.bezierCurveTo(-26,-178,35,-170,44,-146);if(f===12){p.bezierCurveTo(50,-116,30,-100,8,-100);}else if(f===4||f===10){p.lineTo(f===10?39:42,-113);p.quadraticCurveTo(34,-96,8,chin);}else p.bezierCurveTo(wide,-108,28,chin+3,8,chin);p.bezierCurveTo(-15,chin+2,f===6?-35:-42,-109,-36,-149);});
     c.save();c.translate(0,-145);c.scale((a.hairPartFlip?-1:1)*(1+a.hairWidth*.07),1+a.hairHeight*.07);c.translate(0,145);
-    if(a.hairFront){
+    if(!a.customHairEnabled&&a.hairFront){
       c.save();c.translate(0,a.hairFrontVertical);
       shape(c,hg,p=>{const k=a.hairFront;p.moveTo(-39,-123);p.bezierCurveTo(-55,-147,-40,-177,-12,-181);p.bezierCurveTo(14,-191,41,-171,44,-151);
         if(k===20||k===21){p.quadraticCurveTo(34,-145,17,-163);p.quadraticCurveTo(12,-153,7,-150);p.lineTo(3,k===20?-157:-151);p.lineTo(-4,-150);p.lineTo(-9,-157);p.quadraticCurveTo(-20,-148,-29,-143);p.lineTo(-34,-130);p.lineTo(-31,-138);}
@@ -171,7 +172,7 @@
       });
       if(a.hairFront===20||a.hairFront===21)shape(c,hg,p=>{p.moveTo(-37,-164);p.bezierCurveTo(-52,-178,-40,-190,-23,-187);p.bezierCurveTo(-10,-185,-8,-180,-10,-173);p.quadraticCurveTo(-29,-168,-37,-154);},null);
       c.restore();
-    }else if(a.hair!==32)shape(c,hg,p=>{
+    }else if(!a.customHairEnabled&&a.hair!==32)shape(c,hg,p=>{
       p.moveTo(-39,-123);p.bezierCurveTo(-55,-147,-40,-177,-12,-181);p.bezierCurveTo(14,-191,41,-171,44,-151);
       if(a.hair===0){p.quadraticCurveTo(23,-146,5,-165);p.quadraticCurveTo(2,-145,-32,-139);}
       else if(a.hair===1){p.lineTo(30,-151);p.lineTo(24,-159);p.lineTo(11,-147);p.lineTo(3,-159);p.lineTo(-28,-143);}
@@ -185,14 +186,15 @@
       else if(a.hair>=12){const k=a.hair-12, fringe=k%4;if(fringe===0){p.quadraticCurveTo(28,-150,8,-168);p.quadraticCurveTo(-5,-147,-32,-139);}else if(fringe===1){p.quadraticCurveTo(25,-166,4,-171);p.quadraticCurveTo(-6,-152,-32,-139);}else if(fringe===2){p.lineTo(31,-145);p.lineTo(11,-151);p.lineTo(-6,-146);p.lineTo(-31,-142);}else{p.quadraticCurveTo(27,-165,9,-169);p.quadraticCurveTo(-2,-158,-8,-148);p.quadraticCurveTo(-16,-155,-31,-139);}}
       else{p.quadraticCurveTo(18,-145,11,-168);p.quadraticCurveTo(4,-144,-31,-138);}
     });
-    if(a.hair!==32||a.hairFront)line(c,[[-31,-159+a.hairFrontVertical],[-20,-169+a.hairFrontVertical],[-5,-174+a.hairFrontVertical]],"#ffffff45",3);
-    if(!a.hairFront&&a.hair===28){for(const [x,y] of [[-28,-169],[-16,-179],[0,-183],[18,-178],[33,-169]])ellipse(c,x,y,8,7,hg);}
-    if(!a.hairFront&&a.hair===29){line(c,[[-30,-154],[-20,-163],[-12,-156],[-2,-166],[8,-158]],"#ffffff45",2);}
-    if(!a.hairFront&&a.hair===31){line(c,[[-35,-150],[-25,-165],[0,-172],[27,-160]],blend(hair,"#ffffff",.12),5);}
-    if(!a.hairFront&&a.hair===33){line(c,[[-29,-153],[-19,-169],[1,-177],[25,-164]],"#ffffff75",3);}
-    if(!a.hairFront&&a.hair===34){line(c,[[0,-176],[-4,-162],[-16,-150]],"#ffffff85",3);}
-    if(!a.hairFront&&a.hair===35){line(c,[[-29,-145],[34,-145]],blend(hair,"#21152e",.5),4);}
+    if(!a.customHairEnabled&&(a.hair!==32||a.hairFront))line(c,[[-31,-159+a.hairFrontVertical],[-20,-169+a.hairFrontVertical],[-5,-174+a.hairFrontVertical]],"#ffffff45",3);
+    if(!a.customHairEnabled&&!a.hairFront&&a.hair===28){for(const [x,y] of [[-28,-169],[-16,-179],[0,-183],[18,-178],[33,-169]])ellipse(c,x,y,8,7,hg);}
+    if(!a.customHairEnabled&&!a.hairFront&&a.hair===29){line(c,[[-30,-154],[-20,-163],[-12,-156],[-2,-166],[8,-158]],"#ffffff45",2);}
+    if(!a.customHairEnabled&&!a.hairFront&&a.hair===31){line(c,[[-35,-150],[-25,-165],[0,-172],[27,-160]],blend(hair,"#ffffff",.12),5);}
+    if(!a.customHairEnabled&&!a.hairFront&&a.hair===33){line(c,[[-29,-153],[-19,-169],[1,-177],[25,-164]],"#ffffff75",3);}
+    if(!a.customHairEnabled&&!a.hairFront&&a.hair===34){line(c,[[0,-176],[-4,-162],[-16,-150]],"#ffffff85",3);}
+    if(!a.customHairEnabled&&!a.hairFront&&a.hair===35){line(c,[[-29,-145],[34,-145]],blend(hair,"#21152e",.5),4);}
     c.restore();
+    if(a.customHairEnabled)D.CustomHair.draw(c,a,"front");
     const accessory=D.colors.accessoryColor[a.accessoryColor];
     if(a.headwear===1||a.headwear===2){line(c,[[-37,-154],[39,-153]],accessory,7);if(a.headwear===2){ellipse(c,-37,-153,5,4,accessory);line(c,[[-39,-151],[-48,-143]],accessory,4);}}
     if(a.headwear===3){shape(c,accessory,p=>{p.moveTo(-36,-159);p.quadraticCurveTo(-34,-190,2,-188);p.quadraticCurveTo(31,-188,38,-160);},outline);line(c,[[9,-159],[49,-157]],accessory,6);}

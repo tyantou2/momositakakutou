@@ -86,4 +86,12 @@ test('rounded cheek and tied hairstyle options survive sharing and preserve earl
  const old=D.normalize({look:{face:3,hairFront:18,hairBack:13}});
  assert.equal(old.look.face,3);assert.equal(old.look.hairFront,18);assert.equal(old.look.hairBack,13);
 });
+test('drawn hair is bounded and preserved across saving and online transfer',()=>{
+ const look={customHairEnabled:1,customHair:[{layer:'front',points:[[0,-180],[20,-150],[-20,-140]]},{layer:'back',points:[[-35,-150],[-60,-110],[-30,-120]]}]};
+ const f=D.normalize({id:'custom-hair',heightScale:10,look});assert.deepEqual(f.look.customHair,look.customHair);
+ assert.deepEqual(D.onlineFighter(JSON.parse(JSON.stringify(f))).look.customHair,look.customHair);
+ const bad=D.normalize({look:{customHairEnabled:1,customHair:[{layer:'front',points:[[999,-999],[1,-150],[0,-150]]},{layer:'evil',points:[[0,0],[0,0],[0,0]]}]}});
+ assert.equal(bad.look.customHair.length,1);assert.deepEqual(bad.look.customHair[0].points[0],[80,-215]);
+ assert.deepEqual(D.normalize({}).look.customHair,[]);
+});
 

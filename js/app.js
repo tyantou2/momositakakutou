@@ -219,6 +219,28 @@
     const templates=node("div","sample-faces");templates.setAttribute("role","group");templates.setAttribute("aria-label","顔の作成例");
     for(const [label,look] of samples){const choice=button(label,()=>{draft.look=D.normalize({...draft,look}).look;paintTab();redraw();},"");const canvas=node("canvas");canvas.width=68;canvas.height=68;canvas.setAttribute("aria-hidden","true");D.Art.portrait(canvas,D.normalize({...draft,look}),false,true);choice.prepend(canvas);choice.setAttribute("aria-label",label);templates.append(choice);}
     body.append(node("p","note","作成例を土台にするか、下のパーツから自由に作れます。作成例を選ぶと外見が置き換わります。"),templates);
+    const hairEditor=node("details","hair-editor");hairEditor.append(node("summary","","髪型を自分で描く"));
+    hairEditor.append(node("p","note","指やマウスで毛束を囲むようになぞると、髪色で塗られます。前髪と後ろ髪を切り替えて重ねられます。最大12個。"));
+    const hairCanvas=node("canvas","hair-draw-canvas");hairCanvas.width=360;hairCanvas.height=340;hairCanvas.setAttribute("aria-label","髪型のお絵かき画面");
+    const hairTools=node("div","hair-draw-tools"),hairStatus=node("p","note");let hairLayer="front",drawing=null,activePointer=null;
+    const frontButton=button("前髪を描く",()=>{hairLayer="front";updateHair();},"button secondary");const backButton=button("後ろ髪を描く",()=>{hairLayer="back";updateHair();},"button secondary");
+    const toggle=button("",()=>{draft.look.customHairEnabled=draft.look.customHairEnabled?0:1;updateHair();redraw();},"button secondary");
+    const undo=button("一つ戻す",()=>{draft.look.customHair.pop();updateHair();redraw();},"button secondary");
+    const clear=button("描いた髪を消す",()=>{draft.look.customHair=[];draft.look.customHairEnabled=0;updateHair();redraw();},"button secondary");
+    function updateHair(){
+      const c=hairCanvas.getContext("2d");c.clearRect(0,0,360,340);c.fillStyle="#e9dce4";c.fillRect(0,0,360,340);c.save();c.translate(180,440);c.scale(2,2);
+      D.FrontFace.draw(c,{...draft.look,customHairEnabled:1});
+      if(drawing&&drawing.length>1){c.beginPath();c.moveTo(...drawing[0]);for(const p of drawing.slice(1))c.lineTo(...p);c.strokeStyle=D.colors.hairColor[draft.look.hairColor];c.lineWidth=2;c.stroke();}c.restore();
+      frontButton.setAttribute("aria-pressed",String(hairLayer==="front"));backButton.setAttribute("aria-pressed",String(hairLayer==="back"));
+      toggle.textContent=draft.look.customHairEnabled?"既存の髪型に切り替える":"手描きの髪型に切り替える";
+      hairStatus.textContent=`${draft.look.customHair.length} / 12 個・${draft.look.customHairEnabled?"手描きの髪型を使用中":"既存の髪型を使用中"}`;undo.disabled=!draft.look.customHair.length;clear.disabled=!draft.look.customHair.length;
+    }
+    function hairPoint(e){const r=hairCanvas.getBoundingClientRect();return [Math.max(-80,Math.min(80,Math.round(((e.clientX-r.left)*360/r.width-180)/2))),Math.max(-215,Math.min(-75,Math.round(((e.clientY-r.top)*340/r.height-440)/2)))];}
+    hairCanvas.addEventListener("pointerdown",e=>{if(activePointer!==null||draft.look.customHair.length>=12)return;e.preventDefault();activePointer=e.pointerId;drawing=[hairPoint(e)];hairCanvas.setPointerCapture(e.pointerId);updateHair();});
+    hairCanvas.addEventListener("pointermove",e=>{if(e.pointerId!==activePointer||!drawing)return;e.preventDefault();const point=hairPoint(e),last=drawing[drawing.length-1];if(drawing.length<96&&Math.hypot(point[0]-last[0],point[1]-last[1])>=2)drawing.push(point);updateHair();});
+    function endHair(e){if(e.pointerId!==activePointer)return;if(e.type!=="pointercancel"&&drawing?.length>=3){draft.look.customHair.push({layer:hairLayer,points:drawing});draft.look.customHairEnabled=1;}drawing=null;activePointer=null;updateHair();redraw();}
+    hairCanvas.addEventListener("pointerup",endHair);hairCanvas.addEventListener("pointercancel",endHair);
+    hairTools.append(frontButton,backButton,toggle,undo,clear);hairEditor.append(hairCanvas,hairTools,hairStatus);body.append(hairEditor);updateHair();
     const categories=[
       ["顔と髪",["faceView","face","ears","skin","hair","hairFront","hairBack","hairPartFlip","hairColor"]],
       ["目と眉",["eyes","eyelashes","eyeColor","eyeSize","eyeSpacing","brows","browColor"]],
@@ -246,7 +268,7 @@
        group.replaceChildren();
        values.slice(page*pageSize,(page+1)*pageSize).forEach((v,offset)=>{
         const i=page*pageSize+offset;
-        const choice=button(palette?"":v,()=>{draft.look[key]=i;if(key==="hair"){draft.look.hairFront=0;draft.look.hairBack=0;paintTab();redraw();return;}picked(group,offset);redraw();refreshPreviews();},"");
+        const choice=button(palette?"":v,()=>{draft.look[key]=i;if(key==="hair"){draft.look.hairFront=0;draft.look.hairBack=0;paintTab();redraw();return;}picked(group,offset);redraw();updateHair();refreshPreviews();},"");
         if(visualOptions){
           const preview=node("canvas");preview.width=68;preview.height=68;preview.setAttribute("aria-hidden","true");
           const sample=D.normalize({...draft,look:sampleLook(key,i)});
@@ -276,7 +298,7 @@
     for(const [key,label] of Object.entries(labels)){
       const wrap=node("label","fine-control"), heading=node("span","",label), value=node("output","",String(draft.look[key]||0)), input=node("input");
       input.type="range";input.min=D.faceAdjustments[key][0];input.max=D.faceAdjustments[key][1];input.step=1;input.value=draft.look[key]||0;input.setAttribute("aria-label",label);
-      input.addEventListener("input",()=>{draft.look[key]=Number(input.value);value.textContent=input.value;redraw();});input.addEventListener("change",refreshPreviews);wrap.append(heading,value,input);fine.append(wrap);
+      input.addEventListener("input",()=>{draft.look[key]=Number(input.value);value.textContent=input.value;redraw();updateHair();});input.addEventListener("change",refreshPreviews);wrap.append(heading,value,input);fine.append(wrap);
     }
     const reset=button("顔の調整をリセット",()=>{for(const key of Object.keys(D.faceAdjustments))draft.look[key]=0;paintTab();document.querySelector(".face-fine").open=true;redraw();},"button secondary");
     details.append(fine,reset);jumps.append(button("細かい調整",()=>{details.open=true;details.scrollIntoView({behavior:"smooth",block:"start"});},""));body.append(details,node("p","note","もものすけは最小の1、桃陰は8。長身ほどパンチが少し遠くまで届き、相手の攻撃も受けやすくなります。"));

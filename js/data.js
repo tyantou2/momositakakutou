@@ -114,6 +114,8 @@
       look[key] = bounded(record.look?.[key], key === "eyeSize" || key === "eyeSpacing" ? 1 : 0, 0, choices.length - 1);
     }
     for (const [key, range] of Object.entries(faceAdjustments)) look[key]=bounded(record.look?.[key],0,range[0],range[1]);
+    look.customHairEnabled=record.look?.customHairEnabled===1?1:0;
+    look.customHair=Array.isArray(record.look?.customHair)?record.look.customHair.slice(0,12).filter(v=>v && (v.layer==='front'||v.layer==='back') && Array.isArray(v.points)).map(v=>({layer:v.layer,points:v.points.slice(0,96).filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])).map(p=>[bounded(p[0],0,-80,80),bounded(p[1],-150,-215,-75)])})).filter(v=>v.points.length>=3):[];
     return {
       id: typeof record.id === "string" ? record.id.slice(0,70) : "",
       name: String(record.name || "").trim().slice(0,16) || "新しいファイター",

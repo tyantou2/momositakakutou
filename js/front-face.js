@@ -37,7 +37,8 @@
   c.save();c.translate(0,-135);c.scale(1+a.faceWidth*.035,1+a.faceHeight*.035);c.translate(0,135);
   const back=a.hairBack||([2,6,27].includes(a.hair)?6:[3,24,25,26].includes(a.hair)?5:[5,18,19,20,21,22,23].includes(a.hair)?3:[9,15,16,17].includes(a.hair)?2:1);
   c.save();c.translate(0,-145);c.scale(1+a.hairWidth*.07,1+a.hairHeight*.07);c.translate(0,145);
-  if(a.hair!==32||a.hairBack){
+  if(a.customHairEnabled)D.CustomHair.draw(c,a,"back");
+  if(!a.customHairEnabled&&(a.hair!==32||a.hairBack)){
    if([2,3,4,6,7,11,12].includes(back)){
     const bottom=[2,12].includes(back)?-111:-90;
     for(const side of [-1,1]){c.save();c.scale(side,1);path(c,hair,p=>{p.moveTo(25,-175);p.quadraticCurveTo(48,-166,46,-145);p.lineTo(43,bottom);p.quadraticCurveTo(36,bottom+3,32,bottom-6);p.lineTo(32,-146);});c.restore();}
@@ -57,7 +58,7 @@
   for(const side of [-1,1]){const es=1+a.earSize*.08,rx=(a.ears===1?6:a.ears===2?11:9)*es,ry=(a.ears===3?9:a.ears===2?14:12)*es;oval(c,side*38,-128+a.earVertical,rx,ry,skin);if(a.ears===4)path(c,skin,p=>{p.moveTo(side*37,-132+a.earVertical);p.lineTo(side*46,-145+a.earVertical);p.lineTo(side*44,-125+a.earVertical);});}
   const face=a.face;const wide=[39,43,39,37,43,41,42,35,35,45,44,42,41][face];const bottom=[-97,-97,-91,-94,-97,-101,-94,-97,-91,-95,-99,-102,-101][face];
   path(c,skin,p=>{p.moveTo(-wide,-145);p.bezierCurveTo(-wide,-176,wide,-176,wide,-145);if(face===12){p.bezierCurveTo(wide+3,-119,27,-103,0,bottom);}else if(face===4||face===10){p.lineTo(wide,-116);p.quadraticCurveTo(wide-5,bottom,0,bottom);}else p.bezierCurveTo(wide+4,-115,wide-9,bottom,0,bottom);p.bezierCurveTo(-wide+9,bottom,-wide-4,-115,-wide,-145);});
-  if(a.hair!==32||a.hairFront){
+  if(!a.customHairEnabled&&(a.hair!==32||a.hairFront)){
    const h=a.hair, front=a.hairFront||(h===4?12:h===31?11:h===8?3:h===11?4:h===7?8:h===10?7:h>=12?1+(h-12)%12:h===1?5:1);
    c.save();c.translate(0,-145+a.hairFrontVertical);c.scale((a.hairPartFlip?-1:1)*(1+a.hairWidth*.07),1+a.hairHeight*.07);c.translate(0,145);
    path(c,hair,p=>{p.moveTo(-42,-137);p.bezierCurveTo(-50,-168,-34,-185,0,-185);p.bezierCurveTo(32,-185,50,-167,42,-137);
@@ -86,6 +87,7 @@
    if(!a.hairFront&&h>=12){const t=h-12;for(let j=0;j<1+Math.floor(t/12);j++)line(c,[[-31+j*8,-162],[(-10+j*5)+(t%3)*3,-172],[4+j*9,-167]],'#ffffff55',1.6);if(h===34)line(c,[[3,-177],[-3,-163],[-17,-152]],'#ffffff80',2);}
    c.restore();
   }
+  if(a.customHairEnabled)D.CustomHair.draw(c,a,"front");
   if(a.headwear===1||a.headwear===2){line(c,[[-39,-155],[39,-155]],acc,7);if(a.headwear===2){oval(c,-40,-155,4,4,acc);line(c,[[-41,-153],[-48,-145]],acc,3);}}
   if(a.headwear===3||a.headwear===4)path(c,acc,p=>{p.moveTo(-41,-157);p.quadraticCurveTo(-40,-190,0,-191);p.quadraticCurveTo(40,-190,41,-157);});
   if(a.headwear===3)line(c,[[0,-157],[49,-154]],acc,5);
