@@ -1,7 +1,7 @@
 (function(D) {
   "use strict";
   // Connection fixes do not change combat compatibility or invalidate v3.7 rooms.
-  const VERSION="dojo-5.2",PREFIX="momoshita-v52-";
+  const VERSION="dojo-5.3",PREFIX="momoshita-v53-";
   const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>alphabet[n%alphabet.length]).join("");
   function fighter(record) {
@@ -47,25 +47,26 @@
       });
       peer.on("error",e=>{
         if(this.peer!==peer || this.disposed)return;
-        if(e.type==="network"&&this.conn?.open)return; // Established P2P does not need signaling.
+        if((e.type==="network"||e.type==="recovery-failed")&&this.conn?.open)return; // Established P2P does not need signaling.
         if(e.type==="network"&&peer.disconnected&&!peer.destroyed){this.recoverSignal(peer);return;}
         const message=e.type==="peer-unavailable"?"部屋が見つかりません。双方でページを更新し、待機中の相手から新しいコードを受け取ってください。":e.type==="unavailable-id"?"コードを発行できませんでした。もう一度部屋を作ってください。":"接続サービスに接続できませんでした。回線を確認してもう一度お試しください。";
         this.fail(message);
       });
       peer.on("disconnected",()=>{if(this.peer===peer&&!this.conn?.open&&!this.disposed)this.recoverSignal(peer);});
+      peer.on("reconnected",()=>{
+        if(this.peer!==peer||this.disposed)return;
+        clearTimeout(this.reconnectDeadline);this.reconnectDeadline=null;
+        if(this.conn?.open)return;
+        if(this.side===0&&!this.conn)this.change("waiting","接続を復旧しました。同じ招待コードを使えます。");
+        else this.change("connecting","接続を復旧しました。相手との通信を確認中…");
+      });
     }
     recoverSignal(peer) {
-      if(this.peer!==peer||this.disposed||this.conn?.open||this.reconnectTimer)return;
+      if(this.peer!==peer||this.disposed||this.conn?.open||this.reconnectDeadline)return;
       clearTimeout(this.openTimer);
-      if(peer.destroyed||this.signalRetries>=3){this.fail("接続サービスとの通信が復旧しませんでした。もう一度部屋を作ってください。");return;}
       this.message="接続サービスへ再接続中… 招待コードはそのまま使えます。";this.callbacks.status?.(this);
-      this.reconnectTimer=setTimeout(()=>{
-        this.reconnectTimer=null;
-        if(this.peer!==peer||this.disposed||this.conn?.open)return;
-        this.signalRetries++;
-        try{peer.reconnect();}catch{this.recoverSignal(peer);return;}
-        this.reconnectDeadline=setTimeout(()=>{if(this.peer===peer&&!peer.open)this.recoverSignal(peer);},5000);
-      },1000);
+      // The SDK itself retries, with backoff and a configured three-attempt limit.
+      this.reconnectDeadline=setTimeout(()=>{if(this.peer===peer&&!this.conn?.open&&peer.disconnected)this.fail("接続サービスとの通信が復旧しませんでした。もう一度部屋を作ってください。");},30000);
     }
     pendingFailed(c) {
       if(this.conn!==c||this.disposed)return;

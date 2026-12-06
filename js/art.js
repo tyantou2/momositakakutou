@@ -381,9 +381,13 @@
     const flankDash=atk?.key==='flank' && atk.age<atk.wind;
     const crush=f.data.id==="momokage" && atk?.key==="crush";
     const followThrough=crush && atk.age>=atk.wind?Math.max(0,1-(atk.age-atk.wind)/18):0;
-    const lean=recoil?-.13-recoil*.30:flankDash?.24:active?.14:charge?-.11:evade?-.20:f.exhaustion?.22:f.stun?-.13:followThrough*.14;
+    const normal=atk && (atk.key==="light"||atk.key==="heavy");
+    const normalAge=normal?atk.age-atk.wind:0;
+    const punch=normal?(normalAge<0?Math.max(0,1+normalAge/(atk.key==="heavy"?7:3)):Math.max(0,1-normalAge/(atk.key==="heavy"?9:5))):0;
+    const hurtLean=f.stun?Math.min(.32,.08+Math.abs(f.knock||0)/1200):0;
+    const lean=recoil?-.13-recoil*.30:flankDash?.24:normal?(normalAge<0?-(atk.key==="heavy"?.20:.07)*punch:(atk.key==="heavy"?.22:.10)*punch):active?.14:charge?-.11:evade?-.20:f.exhaustion?.22:f.stun?-hurtLean:followThrough*.14;
     const rushPulse=atk?.key==="rush" && active?1-Math.min(...atk.move.beats.map(beat=>Math.abs(atk.age-atk.wind-beat)))/4:1;
-    const extend=['shot','bathwall','geyser'].includes(atk?.key)?0:active?Math.max(24,atk.move.reach*.54+f.p.reach)*(.30+.70*rushPulse):followThrough*57;
+    const extend=normal?Math.max(24,atk.move.reach*.54+f.p.reach)*(normalAge<0?0:punch):['shot','bathwall','geyser'].includes(atk?.key)?0:active?Math.max(24,atk.move.reach*.54+f.p.reach)*(.30+.70*rushPulse):followThrough*57;
     const h=f.p.bodyHeight;
     c.save();
     if(flankDash){
@@ -425,8 +429,8 @@
       }
     }
     if(f.hp<=0) c.globalAlpha=.64;
-    const squash=f.exhaustion?.88:f.guard?.955:flankDash?.92:evade && f.dodgeType==="spot"?.91:1;
-    const strike=active?(atk.key==="heavy" || atk.key==="azure" && atk.age>=atk.wind+12?2:1):0;
+    const squash=f.exhaustion?.88:f.landing?.94:f.guard?.955:flankDash?.92:evade && f.dodgeType==="spot"?.91:1;
+    const strike=normal?(normalAge>=0&&normalAge<=3?(atk.key==="heavy"?2:1):0):active?(atk.key==="heavy" || atk.key==="azure" && atk.age>=atk.wind+12?2:1):0;
     draw(c,appearance,f.x,y-bob,h,f.face,{tilt:f.hp<=0?-.42:lean,squash,extend,guard:f.guard,walk:f.moving?Math.sin(t*.29)*9:0,strike});
     if(crush && (charge || active)) {
       const progress=charge?atk.age/atk.wind:1;

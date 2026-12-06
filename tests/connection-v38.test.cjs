@@ -6,7 +6,7 @@ const relay={config:{iceServers:[{urls:'turns:relay.example.com:443?transport=tc
 function clock(){let id=0;const timers=new Map();return {timers,setTimeout(fn,delay){const n=++id;timers.set(n,{fn,delay});return n;},clearTimeout(n){timers.delete(n);},run(delay){const entry=[...timers].find(([,v])=>v.delay===delay);assert.ok(entry,'timer '+delay);timers.delete(entry[0]);entry[1].fn();}};}
 function harness(load=async()=>structuredClone(relay)){
  const c=clock(),peers=[],errors=[],states=[];
- class Conn extends EventEmitter{constructor(){super();this.open=false;this.metadata={v:'dojo-5.2'};this.sent=[];}send(m){this.sent.push(m);}close(){this.closed=true;this.open=false;this.emit('close');}start(){this.open=true;this.emit('open');}}
+ class Conn extends EventEmitter{constructor(){super();this.open=false;this.metadata={v:'dojo-5.3'};this.sent=[];}send(m){this.sent.push(m);}close(){this.closed=true;this.open=false;this.emit('close');}start(){this.open=true;this.emit('open');}}
  class Peer extends EventEmitter{constructor(id,options){super();this.id=id;this.options=options;this.connections=[];peers.push(this);}connect(id,options){const conn=new Conn();conn.target=id;conn.options=options;this.connections.push(conn);return conn;}reconnect(){this.reconnects=(this.reconnects||0)+1;}destroy(){this.destroyed=true;}start(){this.open=true;this.disconnected=false;this.emit('open');}}
  const dojo={...D,ConnectionConfig:{load}};
  vm.runInNewContext(onlineSource,{Dojo:dojo,VdoPeer:Peer,VDONinjaSDK:class{},RTCPeerConnection:class{},crypto:require('node:crypto').webcrypto,performance:{now:()=>100},setTimeout:c.setTimeout,clearTimeout:c.clearTimeout,setInterval:c.setTimeout,clearInterval:c.clearTimeout});
@@ -16,7 +16,7 @@ function harness(load=async()=>structuredClone(relay)){
 test('both room owners and guests prepare connection settings before constructing Peer',async()=>{
  for(const code of [undefined,'ABCD2345']){
   const h=harness();await h.net.open(code);const p=h.peers[0];assert.equal(h.net.relayConfigured,true);p.start();
-  if(code){assert.equal(p.connections[0].target,'momoshita-v52-'+code);assert.equal(p.connections[0].options.metadata.v,'dojo-5.2');}
+  if(code){assert.equal(p.connections[0].target,'momoshita-v53-'+code);assert.equal(p.connections[0].options.metadata.v,'dojo-5.3');}
   else assert.equal(h.net.status,'waiting');h.net.close();assert.equal(h.c.timers.size,0);
  }
 });
@@ -34,15 +34,18 @@ test('failed incoming negotiation releases its slot and preserves the room and i
 test('negotiation timeout also frees a host room, while a guest gets a retry error',async()=>{
  for(const guest of [false,true]){const h=harness();await h.net.open(guest?'ABCD2345':undefined);const p=h.peers[0];p.start();if(!guest)p.emit('connection',new h.Conn());h.c.run(30000);assert.equal(h.net.status,guest?'error':'waiting');assert.equal(h.net.conn,null);h.net.close();}
 });
-test('waiting hosts reconnect signaling without replacing their invite code',async()=>{
- const h=harness();await h.net.open();const p=h.peers[0];p.start();const code=h.net.code;p.open=false;p.disconnected=true;p.emit('disconnected');assert.equal(h.net.status,'waiting');assert.equal(h.errors.length,0);h.c.run(1000);assert.equal(p.reconnects,1);p.start();assert.equal(h.net.code,code);assert.equal(h.net.status,'waiting');assert.equal(h.c.timers.size,0);h.net.close();
+test('waiting hosts follow SDK recovery without changing the invite code',async()=>{
+ const h=harness();await h.net.open();const p=h.peers[0];p.start();const code=h.net.code;p.open=false;p.disconnected=true;p.emit('disconnected');assert.match(h.net.message,/再接続中/);assert.equal(h.net.code,code);p.open=true;p.disconnected=false;p.emit('reconnected');assert.equal(h.net.code,code);assert.equal(h.net.status,'waiting');assert.equal(h.c.timers.size,0);h.net.close();
 });
-test('signaling recovery is bounded and does not recreate a pending outgoing data channel',async()=>{
- const h=harness();await h.net.open('ABCD2345');const p=h.peers[0];p.start();p.open=false;p.disconnected=true;p.emit('disconnected');h.c.run(1000);p.start();assert.equal(p.connections.length,1);h.net.close();
- const k=harness();await k.net.open();const q=k.peers[0];q.start();q.open=false;q.disconnected=true;q.emit('disconnected');for(let i=0;i<3;i++){k.c.run(1000);k.c.run(5000);}assert.equal(q.reconnects,3);assert.equal(k.net.status,'error');assert.equal(k.c.timers.size,0);
+test('SDK recovery keeps the pending guest channel and handles final failure or timeout',async()=>{
+ const h=harness();await h.net.open('ABCD2345');const p=h.peers[0];p.start();p.open=false;p.disconnected=true;p.emit('disconnected');p.disconnected=false;p.emit('reconnected');assert.equal(p.connections.length,1);h.net.close();
+ for(const failure of ['event','deadline']){const k=harness();await k.net.open();const q=k.peers[0];q.start();q.open=false;q.disconnected=true;q.emit('disconnected');if(failure==='event')q.emit('error',{type:'recovery-failed'});else k.c.run(30000);assert.equal(k.net.status,'error');assert.equal(k.c.timers.size,0);}
+});
+test('stale recovery notifications after leaving cannot reopen the room',async()=>{
+ const h=harness();await h.net.open();const p=h.peers[0];p.start();h.net.close();p.emit('reconnected');p.emit('error',{type:'recovery-failed'});assert.equal(h.net.status,'idle');assert.equal(h.errors.length,0);
 });
 test('a signaling outage does not destroy established P2P, but a real data disconnect still ends it once',async()=>{
- const h=harness();await h.net.open();const p=h.peers[0];p.start();const c=new h.Conn();p.emit('connection',c);c.start();h.net.status='battle';p.disconnected=true;p.emit('disconnected');p.emit('error',{type:'network'});assert.equal(h.net.status,'battle');assert.equal(h.errors.length,0);c.close();assert.equal(h.net.status,'error');assert.equal(h.errors.length,1);c.emit('close');assert.equal(h.errors.length,1);assert.equal(h.c.timers.size,0);
+ const h=harness();await h.net.open();const p=h.peers[0];p.start();const c=new h.Conn();p.emit('connection',c);c.start();h.net.status='battle';p.disconnected=true;p.emit('disconnected');p.emit('error',{type:'network'});p.emit('error',{type:'recovery-failed'});assert.equal(h.net.status,'battle');assert.equal(h.errors.length,0);c.close();assert.equal(h.net.status,'error');assert.equal(h.errors.length,1);c.emit('close');assert.equal(h.errors.length,1);assert.equal(h.c.timers.size,0);
 });
 function configHarness(fetch){
  const dojo={},c=clock();vm.runInNewContext(configSource.replace('const credentialEndpoint="";','const credentialEndpoint="https://game.metered.live/api/v1/turn/credentials?apiKey=public-scoped-key";'),{Dojo:dojo,fetch,structuredClone,AbortController,Date,setTimeout:c.setTimeout,clearTimeout:c.clearTimeout});return {...dojo.ConnectionConfig,c};
