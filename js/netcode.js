@@ -15,7 +15,7 @@
     return (n>>>0).toString(16);
   }
   class Rollback {
-    constructor(match,{side,delay=3,maxPrediction=8,send=()=>{},onEvents=()=>{},onError=()=>{}}) {
+    constructor(match,{side,delay=2,maxPrediction=12,send=()=>{},onEvents=()=>{},onError=()=>{}}) {
       Object.assign(this,{match,side,delay,maxPrediction,send,onEvents,onError});
       this.frame=0;this.confirmed=-1;this.remoteThrough=delay-1;this.rollbacks=0;
       this.local=new Map();this.remote=new Map();this.history=new Map();this.events=new Map();this.used=new Map();this.hashes=new Map();this.peerHashes=new Map();
@@ -86,6 +86,7 @@
           this.hashes.set(f,digest);this.send({type:"hash",frame:f,hash:digest});this.compareHash(f);
         }
       }
+      if(this.confirmed%8!==7)return;
       const floor=this.confirmed-20;
       for(const map of [this.history,this.events,this.used])for(const f of map.keys())if(f<floor)map.delete(f);
       for(const map of [this.local,this.remote,this.hashes,this.peerHashes])for(const f of map.keys())if(f<this.frame-240)map.delete(f);
@@ -93,3 +94,4 @@
   }
   D.Rollback=Rollback;D.netState={save,hash,clean,restore};
 })(globalThis.Dojo);
+

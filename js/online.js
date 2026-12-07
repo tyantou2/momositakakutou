@@ -1,7 +1,7 @@
 (function(D) {
   "use strict";
   // Connection fixes do not change combat compatibility or invalidate v3.7 rooms.
-  const VERSION="dojo-5.3",PREFIX="momoshita-v53-";
+  const VERSION="dojo-5.4",PREFIX="momoshita-v54-";
   const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>alphabet[n%alphabet.length]).join("");
   function fighter(record) {
@@ -107,7 +107,7 @@
     }
     maybeStart() {
       if(this.side===0 && this.status==="connected" && this.localReady && this.remoteReady) {
-        const delay=D.clamp(Math.ceil(this.rtt/2/16.667)+1,3,5);
+        const delay=D.clamp(Math.ceil(this.rtt/2/16.667),2,5);
         this.begin({type:"start",id:token(),fighters:[this.selfFighter,this.remoteFighter],delay,seed:crypto.getRandomValues(new Uint32Array(1))[0]},true);
       }
     }
@@ -116,7 +116,7 @@
       if(broadcast)this.send(message);
       this.round=message.id;this.change("battle","対戦中");
       const fighters=message.fighters.map(fighter);
-      this.callbacks.start?.({fighters,side:this.side,delay:D.clamp(message.delay,3,5),seed:message.seed});
+      this.callbacks.start?.({fighters,side:this.side,delay:D.clamp(message.delay,2,5),seed:message.seed});
     }
     receive(data) {
       if(!data || typeof data!=="object" || data.v!==VERSION)return;

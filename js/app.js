@@ -604,7 +604,7 @@
       if(!onlineEnded && network.core) {
         network.health();
         const core=network.core;
-        if(core?.canAdvance())accumulator+=elapsed;else accumulator=0;
+        if(core?.canAdvance())accumulator+=elapsed;else accumulator=Math.min(accumulator+elapsed,1000/60);
         let steps=0;
         while(core && !onlineEnded && accumulator>=1000/60 && core.canAdvance() && steps++<5) {
           core.advance(command(0));

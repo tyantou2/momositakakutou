@@ -6,7 +6,7 @@
     emit(name,...args){for(const fn of this.handlers[name]||[])fn(...args);}
   }
   class Channel extends Events {
-    constructor(peer){super();this.peer=peer;this.open=false;this.metadata={v:'dojo-5.3'};this.uuid=null;}
+    constructor(peer){super();this.peer=peer;this.open=false;this.metadata={v:'dojo-5.4'};this.uuid=null;}
     send(data){if(!this.open||!this.peer.sdk.sendData({momoshita:data},this.uuid))throw Error('data channel unavailable');}
     close(){if(this.closed)return;this.closed=true;this.open=false;if(this.peer.channel===this)this.peer.channel=null;this.emit('close');}
   }
@@ -17,7 +17,7 @@
     }
     connect(id){const c=this.channel=new Channel(this);this.start(id);return c;}
     async start(id){
-      const sdk=this.sdk=new root.VDONinjaSDK({password:id,salt:'momoshita-v53',maxReconnectAttempts:3});
+      const sdk=this.sdk=new root.VDONinjaSDK({password:id,salt:'momoshita-v54',maxReconnectAttempts:3});
       const current=()=>!this.destroyed&&this.sdk===sdk;
       sdk.addEventListener('disconnected',e=>{if(!current()||e.detail?.intentional)return;this.open=false;this.disconnected=true;this.emit('disconnected',e.detail);if(e.detail?.willReconnect===false)this.emit('error',{type:'recovery-failed'});});
       sdk.addEventListener('reconnecting',e=>{if(current())this.emit('reconnecting',e.detail);});

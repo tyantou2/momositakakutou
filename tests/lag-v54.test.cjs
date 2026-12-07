@@ -1,0 +1,8 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');const D=require('../js/data.js');require('../js/combat.js');require('../js/netcode.js');
+function run(delay,maxPrediction){let wall=0,queue=[],blocked=0,errors=[];const games=[0,1].map(()=>new D.Match({fighters:[D.cast[0],D.cast[2]],mode:'local',online:true,seed:7}));const cores=games.map((m,side)=>new D.Rollback(m,{side,delay,maxPrediction,send:packet=>{if(packet.type==='input'&&(wall+side*3)%23===0)return;const lag=10+(wall*5+side*2)%4;queue.push({side:1-side,at:wall+lag,packet:structuredClone(packet)});},onError:e=>errors.push(e)}));
+ for(wall=0;wall<1500&&cores.some(c=>c.frame<500);wall++){for(let j=queue.length-1;j>=0;j--)if(queue[j].at<=wall){const q=queue.splice(j,1)[0];cores[q.side].receive(q.packet);}for(const [side,c] of cores.entries())if(c.frame<500){if(!c.canAdvance())blocked++;else c.advance({axis:c.frame%80<40?(side?-1:1):0,guard:c.frame%60<10,action:c.frame%91===25?'light':null});}}
+ while(queue.length){const q=queue.shift();cores[q.side].receive(q.packet);}assert.deepEqual(errors,[]);assert.ok(cores.every(c=>c.frame===500));assert.equal(D.netState.hash(D.netState.save(games[0])),D.netState.hash(D.netState.save(games[1])));return blocked;}
+test('more prediction absorbs jitter while both peers retain matching combat state',()=>{const old=run(3,8),next=run(2,12);assert.ok(next<old,`blocked old=${old} new=${next}`);});
+test('input prediction remains bounded during a complete outage',()=>{const m=new D.Match({fighters:[D.cast[0],D.cast[1]],mode:'local',online:true});const c=new D.Rollback(m,{side:0});while(c.canAdvance())c.advance({});assert.equal(c.frame,14);assert.equal(c.advance({}),false);});
+
+
